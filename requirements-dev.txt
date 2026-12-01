@@ -1,0 +1,3 @@
+# Local-only tools, not deployed with the function app.
+# openpyxl is used by scripts/log_query.py.
+openpyxl

@@ -1,0 +1,13 @@
+.venv/
+.git*
+.vscode/
+__pycache__/
+local.settings.json
+README.md
+CLAUDE.md
+local.settings.example.json
+requirements-dev.txt
+scripts/
+Query_Log.xlsx
+.azurite/
+start.ps1
