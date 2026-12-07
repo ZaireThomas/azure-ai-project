@@ -1,7 +1,9 @@
-.venv/
-__pycache__/
-*.pyc
+node_modules/
 local.settings.json
-.python_packages/
-.vscode/
+
+# Local storage data written by Azurite
 .azurite/
+
+# Exported chat transcripts. They can contain the OpenAI key, so they must
+# never be committed.
+query-log/*.txt

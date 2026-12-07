@@ -3,11 +3,47 @@
 ## Query log
 
 Any user prompt beginning with `//` (or `//-`) is a query to document. After
-answering it as usual, append a row to `Query_Log.xlsx` in the project root:
+answering it as usual, add it to `query-log/Query_Log.html` by editing that file
+directly. It is the log itself: there is no spreadsheet or script behind it, and
+its styles are in its own `<style>` block.
 
-```powershell
-.venv\Scripts\python.exe scripts\log_query.py "<query>" "<1-3 sentence summary of the answer>"
-```
+Each query needs two additions, numbered one higher than the last entry (`N`
+below), each placed just above its marker comment:
+
+1. A contents line, above `<!-- next contents line goes above this comment -->`:
+
+   ```html
+         <li><a href="#q-N"><span class="n">N</span><span class="q">The query</span></a></li>
+   ```
+
+2. An entry, above `<!-- next entry goes above this comment -->`:
+
+   ```html
+         <article class="entry" id="q-N">
+           <a class="number" href="#q-N" aria-label="Link to entry N">N</a>
+           <div class="exchange">
+             <ul class="topics" aria-label="Topics"><li class="topic">Deployment</li><li class="topic">Azure</li></ul>
+             <p class="label">Asked</p>
+             <h3 class="asked">The query</h3>
+             <div class="answered">
+             <div class="lead"><p class="label">Short answer</p><p>One or two sentences that answer the query on their own.</p></div>
+             <ul><li><strong>Label:</strong> a supporting point, with <code>code</code> marked up.</li></ul>
+             <h4>A subheading</h4>
+             <ol><li>A step, when the answer was a procedure.</li></ol>
+             <aside class="note"><p class="label">Note</p><p>A caveat, such as something left untested.</p></aside>
+             </div>
+           </div>
+         </article>
+   ```
+
+- Only the short answer is required; use the bullets, steps, subheadings and
+  note where they help, rather than one dense paragraph.
+- Reuse the topic names already in the log where they fit.
+- Escape `&`, `<` and `>` in the query and answer text. The page shows no dates.
+- The log is published with the repository. Never write a key, password or
+  other secret value into it, even when the query contains one: write
+  `[redacted]` in its place. Leave out account names, private links and the
+  live site's address too.
 
 - Prompts without the prefix are handled normally and must not be logged.
 - A prompt that is only `// previous message` means "log the message before this
@@ -17,3 +53,11 @@ answering it as usual, append a row to `Query_Log.xlsx` in the project root:
 
 See `README.md`. `.\start.ps1` starts Azurite and the Functions host on port 7071.
 `local.settings.json` holds the OpenAI key and is never committed.
+
+The app is Node.js (`src/` and `web/`). `npm test` runs the checks in `test/`;
+`npm run format` runs Prettier over the JavaScript and CSS.
+
+`query-log/` holds `Query_Log.html` and `Control_Flow_Artifact.pdf`. It is
+separate from the app and is never deployed. Chat transcripts exported there as
+`.txt` are ignored by git because they can contain the OpenAI key: never commit
+them or quote the key from them.

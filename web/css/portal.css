@@ -1,0 +1,299 @@
+/* The customer portal's own styles: the repair request form and the
+   confirmation shown after it is sent. shared.css is loaded first. */
+
+:root {
+  --ok: #1b6e3c;
+  --ok-bg: #e6f4ea;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+}
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 4px;
+}
+h1 .material-symbols-outlined {
+  font-size: 28px;
+  vertical-align: -5px;
+  color: var(--accent);
+}
+.lead {
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px;
+}
+label,
+legend {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+label:first-child {
+  margin-top: 0;
+}
+label .material-symbols-outlined,
+legend .material-symbols-outlined {
+  color: var(--accent);
+  margin-right: 2px;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+p.hint {
+  margin: -2px 0 8px;
+}
+input[type="text"],
+input[type="email"],
+textarea,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The device dropdown, with an icon that follows the selection. */
+.select-wrap {
+  position: relative;
+}
+.select-wrap .material-symbols-outlined {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+  vertical-align: 0;
+}
+.select-wrap select {
+  padding-left: 40px;
+}
+#other-wrap {
+  margin-top: 18px;
+}
+
+fieldset {
+  border: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0;
+  margin-top: 0;
+}
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+}
+@media (max-width: 520px) {
+  .checks {
+    grid-template-columns: 1fr;
+  }
+}
+.checks label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+  margin: 0;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.checks input {
+  margin: 5px 0 0;
+  flex: none;
+}
+
+input[type="file"] {
+  font: inherit;
+  max-width: 100%;
+}
+input[type="file"]::file-selector-button {
+  font: inherit;
+}
+ul.files {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+ul.files li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+ul.files span:first-child {
+  overflow-wrap: anywhere;
+}
+ul.files span:last-child {
+  color: var(--muted);
+  white-space: nowrap;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 11px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button .material-symbols-outlined {
+  vertical-align: 0;
+}
+button[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The submit button ("btn-96"): on hover the face tilts back and a progress
+   bar runs behind it. Recoloured from the original black and white so the
+   face stands out against the white card. */
+.btn-96 {
+  display: block;
+  position: relative;
+  width: 100%;
+  margin: 24px 0 0;
+  padding: 1.75rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: #d5e2f6;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  perspective: 800px;
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-96 > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: rotateX(0deg);
+  transform-origin: top center;
+  transition: 0.2s;
+}
+.btn-96:hover:not(:disabled) > span {
+  transform: rotateX(35deg);
+}
+.btn-96:before,
+.btn-96:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background: #d5e2f6;
+  transform: rotateX(0deg);
+}
+.btn-96:after {
+  background: #9fbdea;
+  width: 0;
+}
+.btn-96:hover:not(:disabled):after {
+  animation: progress-bar 1.2s;
+}
+@keyframes progress-bar {
+  0% {
+    opacity: 1;
+    width: 0;
+  }
+  10% {
+    opacity: 1;
+    width: 15%;
+  }
+  25% {
+    opacity: 1;
+    width: 25%;
+  }
+  40% {
+    opacity: 1;
+    width: 35%;
+  }
+  55% {
+    opacity: 1;
+    width: 75%;
+  }
+  60% {
+    opacity: 1;
+    width: 100%;
+  }
+  to {
+    opacity: 0;
+    width: 100%;
+  }
+}
+
+.errors {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-top: 18px;
+}
+.errors ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.done {
+  text-align: center;
+}
+.done .tick {
+  font-size: 56px;
+  color: var(--ok);
+  vertical-align: 0;
+}
+.done h2 {
+  margin: 4px 0 0;
+}
+.ticket-id {
+  display: inline-block;
+  margin: 12px 0;
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  user-select: all;
+}

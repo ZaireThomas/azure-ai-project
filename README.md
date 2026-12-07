@@ -1,32 +1,76 @@
-# Document intake and analysis
+# Device repair intake and analysis
 
-An Azure Functions app (Python) that takes customer submissions with supporting
-documents, analyses them with OpenAI, and shows the results on a staff dashboard.
+An Azure Functions app (Node.js) that takes customer repair requests (device,
+description of the fault, likely cause and photos), analyses them with OpenAI,
+and shows a summary and possible solutions on a staff dashboard.
 
-| Path | What it is |
-| --- | --- |
-| `function_app.py` | HTTP routes, the queue worker, and the chat endpoint |
-| `analysis.py` | The OpenAI step: turns one submission into a structured analysis |
-| `store.py` | Blob Storage access for tickets and uploaded files |
-| `web/` | The customer portal and staff dashboard pages |
-| `scripts/log_query.py` | Appends a row to `Query_Log.xlsx` |
-| `start.ps1` | Starts Azurite and the Functions host together |
+## What is where
+
+```
+src/                    the backend (runs on Azure Functions)
+  app.js                the entry point: lists every URL and loads the files below
+  pages.js              serves the portal, the dashboard, their stylesheets and scripts
+  submit.js             receives a repair request from the portal
+  staff.js              the dashboard's API, and the staff key check
+  queue.js              the background worker that analyses each new ticket
+  validation.js         checks a submitted form and its photos
+  tickets.js            what a ticket is; creating and updating one
+  analysis.js           the OpenAI step: one repair request in, analysis out
+  store.js              saving and loading tickets and photos (Blob Storage)
+  http.js               the JSON response helper the API files share
+web/                    the two pages customers and staff see
+  html/
+    portal.html         customer repair request form
+    dashboard.html      staff dashboard
+  css/
+    shared.css          what both pages share: colours, font, backdrop, top bar
+    portal.css          styles for the portal only
+    dashboard.css       styles for the dashboard only
+  js/
+    shared.js           helpers both pages use
+    portal.js           checks and sends the repair request form
+    dashboard.js        the staff dashboard: sign in, ticket list, ticket view
+test/                   automated checks, run with `npm test`
+  validation.test.js    the form and photo checks in src/validation.js
+  in-sync.test.js       things that must match between the pages and the backend
+query-log/              a record of building this (separate from the site, never
+                        deployed)
+  Query_Log.html        the log of questions asked along the way
+  Control_Flow_Artifact.pdf
+                        "Repair Request Flow", a two-page diagram of the system
+
+scripts/
+  seed-tickets.js       sends ten made-up repair requests, for testing
+
+start.ps1               run the whole thing on this machine
+package.json            the Node packages the backend needs, and the npm commands
+host.json               Azure Functions settings
+local.settings.json     your local settings and OpenAI key (not in git)
+.funcignore             what is left out when deploying to Azure
+.editorconfig           indentation and line endings, for any editor
+.gitattributes          keeps line endings the same on every machine
+.prettierrc.json        settings for Prettier, which formats the code
+.vscode/                lets VS Code's Azure Functions extension run and debug the app
+```
+
+To change how the site looks, edit `web/css/`. To change what a page does in the
+browser, edit `web/js/`. To change what the server does, edit `src/`. A new
+file in `web/` also needs a line in `WEB_FILES` in `src/pages.js`.
+`node_modules/` (installed packages) and `.azurite/` (local storage data) are
+created on your machine and are not in git.
 
 ## Setting up on a new machine
 
 Install these once:
 
-- Python 3.12
-- Node.js (needed for Azurite)
+- Node.js 20 or later
 - Azure Functions Core Tools v4: `winget install Microsoft.Azure.FunctionsCoreTools`
 - Azurite, the local stand-in for Azure Storage: `npm install -g azurite`
 
 Then, in the project folder:
 
 ```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt -r requirements-dev.txt
+npm install
 Copy-Item local.settings.example.json local.settings.json
 ```
 
@@ -49,3 +93,46 @@ Stop with Ctrl+C.
 
 Submissions made locally are stored by Azurite in `.azurite/`, which is not in
 git. Each machine starts with its own empty set of tickets.
+
+To fill the dashboard with ten made-up repair requests while the app is running:
+
+```powershell
+node scripts/seed-tickets.js
+```
+
+Each one is analysed by OpenAI like a real request, so it uses a little of the
+key's credit.
+
+## Checking your changes
+
+```powershell
+npm test          # runs the checks in test/
+npm run format    # tidies the layout of the JavaScript and CSS with Prettier
+```
+
+The tests need neither Azurite nor an OpenAI key, and cost nothing to run.
+Chat transcripts exported into `query-log/` as `.txt` files are ignored by git,
+because they can contain the OpenAI key.
+
+## Deploying to Azure
+
+Create a Function App with the **Node.js** runtime, then add these under
+**Settings → Environment variables**: `OPENAI_API_KEY`, `OPENAI_MODEL` and
+`STAFF_ACCESS_KEY` (a long random value, not the local `dev-staff-key`).
+
+Publish from the project folder, after `npm install`:
+
+```powershell
+func azure functionapp publish <app-name>
+```
+
+`node_modules/` is uploaded with the code. `.funcignore` lists what is left out.
+The upload includes Prettier, which the running app does not use. To leave it
+out, run `npm prune --omit=dev` before publishing and `npm install` afterwards
+to get it back.
+
+## Query log
+
+Open `query-log/Query_Log.html` in a browser to read the log. It is a single
+self-contained file, styles included, and new entries are added by editing it
+directly.

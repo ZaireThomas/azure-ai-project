@@ -1,0 +1,487 @@
+/* The staff dashboard's own styles: the sign-in form, the list of tickets and
+   the ticket view. shared.css is loaded first. */
+
+/* One text colour and one background per ticket status. */
+:root {
+  --pending: #5d6778;
+  --pending-bg: #eceef2;
+  --processing: #1f5fbf;
+  --processing-bg: #e3edfb;
+  --unreviewed: #5b3fb0;
+  --unreviewed-bg: #ece8fa;
+  --in-repair: #0b6b78;
+  --in-repair-bg: #e0f3f5;
+  --completed: #1b6e3c;
+  --completed-bg: #e6f4ea;
+  --review: #8a5300;
+  --review-bg: #fdf1dc;
+}
+/* The dashboard is denser than the portal, so its text is a little smaller. */
+body {
+  font-size: 15px;
+}
+
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+/* The list gets more room than a ticket: its seven columns in a monospace font
+   need about 1100px before the table has to scroll sideways. */
+main:has(.table-wrap) {
+  max-width: 1240px;
+}
+h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+h2 {
+  font-size: 1rem;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h2 .material-symbols-outlined {
+  color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 600;
+  padding: 7px 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+button .material-symbols-outlined {
+  font-size: 18px;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+button[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+button:focus-visible,
+input:focus,
+select:focus-visible,
+tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* The technician's "Mark as" list on a ticket. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+select {
+  font: inherit;
+  font-weight: 600;
+  padding: 7px 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+select[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge .material-symbols-outlined {
+  font-size: 16px;
+}
+.badge.pending,
+.badge.low {
+  color: var(--pending);
+  background: var(--pending-bg);
+}
+.badge.processing {
+  color: var(--processing);
+  background: var(--processing-bg);
+}
+.badge.unreviewed {
+  color: var(--unreviewed);
+  background: var(--unreviewed-bg);
+}
+.badge.in_repair {
+  color: var(--in-repair);
+  background: var(--in-repair-bg);
+}
+.badge.completed,
+.badge.high {
+  color: var(--completed);
+  background: var(--completed-bg);
+}
+.badge.manual_review,
+.badge.medium {
+  color: var(--review);
+  background: var(--review-bg);
+}
+.badge.high,
+.badge.medium,
+.badge.low {
+  padding-left: 10px;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.count {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-width: 120px;
+}
+.count b {
+  display: block;
+  font-size: 1.3rem;
+}
+.count .material-symbols-outlined {
+  font-size: 16px;
+  vertical-align: -3px;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  padding: 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tr.row {
+  cursor: pointer;
+}
+tr.row:hover {
+  background: #f8f9fb;
+}
+td.id {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+/* The issue preview shows three lines at most. */
+td.issue {
+  min-width: 220px;
+}
+td.issue div {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+td.nowrap {
+  white-space: nowrap;
+}
+/* In a narrower window, drop the photo count (it is on the ticket itself)
+   before the table has to scroll. */
+@media (max-width: 1140px) {
+  .table-wrap th:nth-child(6),
+  .table-wrap td:nth-child(6) {
+    display: none;
+  }
+}
+.device {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.device .material-symbols-outlined {
+  color: var(--muted);
+}
+.empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty .material-symbols-outlined {
+  display: block;
+  font-size: 40px;
+  margin: 0 auto 6px;
+}
+
+.ticket-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 4px;
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--review-bg);
+  color: var(--review);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+.notice .material-symbols-outlined {
+  margin-top: 1px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.grid .card {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+.prose {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.verbatim {
+  white-space: pre-wrap;
+}
+dl.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+}
+dl.facts dt {
+  color: var(--muted);
+}
+dl.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The ticket view is tiered. Tier 1, always visible: the "at a glance" card
+   with the device, a one-line fault and the suggested steps as titles.
+   Tier 2: a step opens to show its reasoning. Tier 3: the background
+   sections below the card, closed until the technician opens them. */
+.glance {
+  margin-top: 16px;
+}
+.glance dl.facts {
+  margin-bottom: 16px;
+}
+.glance .problem {
+  font-weight: 600;
+}
+.tier-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0 0 2px;
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+summary .chevron {
+  color: var(--muted);
+  margin-left: auto;
+  transition: transform 0.15s;
+}
+details[open] > summary .chevron {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  summary .chevron {
+    transition: none;
+  }
+}
+
+.steps {
+  counter-reset: step;
+}
+details.step {
+  border-top: 1px solid var(--line);
+}
+details.step > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 0;
+}
+details.step > summary::before {
+  counter-increment: step;
+  content: counter(step) ".";
+  color: var(--muted);
+  font-weight: 600;
+  min-width: 1.6em;
+}
+details.step > summary:hover b {
+  color: var(--accent);
+}
+details.step .title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+details.step > p {
+  margin: 0 0 12px calc(1.6em + 10px);
+}
+.steps + .ai-note {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+details.more {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+details.more > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font-weight: 600;
+}
+details.more > summary > .material-symbols-outlined:first-child {
+  color: var(--accent);
+}
+details.more > summary:hover {
+  background: #f8f9fb;
+  border-radius: 10px;
+}
+/* A one-line taste of what is inside, so the section need not be opened. */
+details.more .hint {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+details.more[open] .hint {
+  visibility: hidden;
+}
+details.more > .body {
+  padding: 4px 20px 18px;
+}
+.more-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 4px 0 8px;
+}
+.ai-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.ai-note .material-symbols-outlined {
+  font-size: 16px;
+  vertical-align: -3px;
+}
+
+ul.files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+ul.files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+ul.files li:last-child {
+  border-bottom: 0;
+}
+ul.files .name {
+  overflow-wrap: anywhere;
+}
+ul.files button {
+  flex: none;
+}
+
+.login {
+  max-width: 380px;
+  margin: 80px auto;
+}
+.login input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  margin: 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.error {
+  color: var(--bad);
+}

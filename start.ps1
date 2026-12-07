@@ -13,7 +13,7 @@ $azurite = Start-Process -FilePath "azurite.cmd" `
     -PassThru -WindowStyle Hidden
 
 try {
-    . .\.venv\Scripts\Activate.ps1
+    if (-not (Test-Path node_modules)) { npm install }
     func start
 }
 finally {

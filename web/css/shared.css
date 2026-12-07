@@ -1,0 +1,206 @@
+/* What the portal and the dashboard have in common: the colours, the font,
+   the decorative backdrop and the top bar. Each page links this file first and
+   then its own stylesheet, which adds to it. */
+
+:root {
+  --bg: #f4f5f7;
+  --card: #fff;
+  --ink: #1c2330;
+  --muted: #5d6778;
+  --line: #d9dde4;
+  --accent: #1f5fbf;
+  --accent-ink: #fff;
+  --bad: #b3261e;
+  --bad-bg: #fdecea;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 "JetBrains Mono",
+    ui-monospace,
+    Consolas,
+    monospace;
+}
+.material-symbols-outlined {
+  font-size: 20px;
+  flex: none;
+  vertical-align: -4px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Decorative backdrop, fixed behind the page: two soft blobs, a dot grid,
+   rings and a few small marks. Purely visual. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(135deg, #eef1fb 0%, #f4f5f7 45%, #edf2fb 100%);
+  --tint: #dde6f8;
+  --warm: #ee7d4b;
+  --cool: #1f5fbf;
+}
+.backdrop > * {
+  position: absolute;
+}
+.bd-blob {
+  background: var(--tint);
+  opacity: 0.75;
+}
+.bd-blob.a {
+  width: 460px;
+  height: 400px;
+  top: -150px;
+  left: -170px;
+  border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+}
+.bd-blob.b {
+  width: 520px;
+  height: 420px;
+  bottom: -190px;
+  right: -160px;
+  border-radius: 58% 42% 38% 62% / 52% 60% 40% 48%;
+}
+.bd-dots {
+  top: 104px;
+  right: 6vw;
+  width: 190px;
+  height: 70px;
+  fill: var(--warm);
+  opacity: 0.7;
+}
+.bd-rings {
+  bottom: 56px;
+  right: 5vw;
+  width: 180px;
+  height: 180px;
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+.bd-mark {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.bd-mark.warm {
+  stroke: var(--warm);
+}
+.bd-mark.cool {
+  stroke: var(--cool);
+}
+.bd-mark.x {
+  width: 16px;
+  height: 16px;
+  top: 24%;
+  left: 7vw;
+}
+.bd-mark.wave {
+  width: 44px;
+  height: 12px;
+  top: 132px;
+  left: 15vw;
+}
+.bd-mark.o {
+  width: 14px;
+  height: 14px;
+  bottom: 20%;
+  left: 11vw;
+}
+.bd-mark.o2 {
+  width: 14px;
+  height: 14px;
+  top: 84px;
+  right: 3vw;
+}
+.bd-mark.square {
+  width: 16px;
+  height: 16px;
+  top: 44%;
+  right: 4vw;
+  transform: rotate(12deg);
+}
+/* On small screens the content fills the page, so only the blobs stay. */
+@media (max-width: 700px) {
+  .bd-dots,
+  .bd-rings,
+  .bd-mark {
+    display: none;
+  }
+}
+
+/* The top bar and its portal/dashboard links. */
+header.bar {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 24px;
+  min-height: 58px;
+  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+header.bar strong {
+  font-size: 1.05rem;
+}
+header.bar > .material-symbols-outlined {
+  color: var(--accent);
+  font-size: 24px;
+}
+/* Pushes whatever follows it (the dashboard's Sign out) to the right-hand end. */
+header.bar .spacer {
+  flex: 1;
+}
+header.bar nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 10px;
+}
+header.bar nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+header.bar nav a:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+header.bar nav a[aria-current="page"] {
+  background: #e3edfb;
+  color: var(--accent);
+}
+header.bar nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (max-width: 600px) {
+  header.bar {
+    padding: 10px 12px;
+  }
+  /* The links get their own row, under the name (and the dashboard's Sign out). */
+  header.bar nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+  header.bar nav a {
+    padding: 6px 8px;
+  }
+}

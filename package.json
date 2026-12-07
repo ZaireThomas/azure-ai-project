@@ -1,0 +1,24 @@
+{
+  "name": "repair-intake",
+  "version": "1.0.0",
+  "description": "Device repair intake and analysis: Azure Functions backend with a customer portal and staff dashboard",
+  "private": true,
+  "main": "src/app.js",
+  "scripts": {
+    "start": "func start",
+    "test": "node --test",
+    "format": "prettier --write src scripts test web/js web/css",
+    "format:check": "prettier --check src scripts test web/js web/css"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.17.1",
+    "@azure/storage-blob": "^12.34.0",
+    "openai": "^7.71.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

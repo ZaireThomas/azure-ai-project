@@ -1,0 +1,5 @@
+# Text files are stored and checked out with LF line endings on every machine,
+# so the same file never shows up as changed just because of where it was edited.
+* text=auto eol=lf
+
+*.pdf binary

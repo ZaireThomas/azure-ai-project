@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query log</title>
+<style>
+/* No scripts, no downloads: the page works offline and prints cleanly. */
+
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --ink: #1c2330;
+  --muted: #5d6778;
+  --line: #d9dde4;
+  --accent: #1f5fbf;
+  --accent-soft: #e3edfb;
+  --code-bg: #eef0f4;
+  --note: #8a5300;
+  --note-bg: #fdf1dc;
+  --yes: #1b6e3c;
+  --yes-bg: #e6f4ea;
+  --no: #b3261e;
+  --no-bg: #fdecea;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --sans: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d;
+    --card: #1a2029;
+    --ink: #e6e9ee;
+    --muted: #98a2b3;
+    --line: #2c3441;
+    --accent: #7fb0f5;
+    --accent-soft: #1f2d44;
+    --code-bg: #262e3a;
+    --note: #f0c070;
+    --note-bg: #3a2e16;
+    --yes: #7fd49b;
+    --yes-bg: #173524;
+    --no: #f29b94;
+    --no-bg: #401c19;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+.masthead,
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+main { padding-bottom: 56px; }
+
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+/* Small capital labels: "Asked", "Short answer", "Note". */
+.label {
+  margin-bottom: 2px;
+  font: 600 0.72rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font: 0.88em/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ masthead */
+
+.masthead { padding-top: 56px; }
+
+.kicker {
+  margin-bottom: 6px;
+  font: 600 0.8rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------ topic tags */
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.topic {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 0.75rem/1.6 var(--mono);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ contents */
+
+.contents {
+  margin-top: 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.contents summary {
+  padding: 12px 20px;
+  cursor: pointer;
+  font: 600 0.9rem/1.4 var(--mono);
+}
+
+.contents summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+
+.contents ol {
+  list-style: none;
+  padding: 0 12px 12px;
+  columns: 2;
+  column-gap: 12px;
+}
+
+.contents li { break-inside: avoid; }
+
+.contents a {
+  display: flex;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.contents a:hover { background: var(--accent-soft); }
+.contents a:focus-visible { outline: 2px solid var(--accent); }
+
+.contents .n {
+  flex: none;
+  width: 1.6em;
+  text-align: right;
+  color: var(--accent);
+  font: 600 0.85rem/1.7 var(--mono);
+}
+
+/* Each question on one line; the full text is in the entry itself. */
+.contents .q {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ one entry */
+
+.entries { margin-top: 24px; }
+
+.entry {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  scroll-margin-top: 16px;
+}
+
+/* Reached by a link such as Query_Log.html#q-12. */
+.entry:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.number {
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 0.95rem/1 var(--mono);
+  text-decoration: none;
+}
+
+.number:hover { background: var(--accent); color: var(--card); }
+.number:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.exchange { min-width: 0; }
+.exchange > .topics { margin-bottom: 12px; }
+
+.asked {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ the answer */
+
+.answered {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.answered > * + * { margin-top: 12px; }
+
+/* The short answer: readable on its own without the points below it. */
+.lead {
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+}
+
+.lead p:last-child { font-size: 1.02rem; font-weight: 500; }
+
+.verdict {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--yes-bg);
+  color: var(--yes);
+  font: 600 0.78rem/1.7 var(--mono);
+  vertical-align: 1px;
+}
+
+.verdict.no { background: var(--no-bg); color: var(--no); }
+
+h4 {
+  margin: 18px 0 0;
+  font: 600 0.8rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.answered h4 + * { margin-top: 6px; }
+
+.answered ul,
+.answered ol { padding-left: 4px; list-style: none; }
+
+.answered li {
+  position: relative;
+  padding-left: 26px;
+}
+
+.answered li + li { margin-top: 6px; }
+
+.answered ul > li::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 0.68em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Steps get a numbered disc and a little more room than plain points. */
+.answered ol { counter-reset: step; }
+.answered ol > li { padding-left: 36px; counter-increment: step; }
+.answered ol > li + li { margin-top: 10px; }
+
+.answered ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font: 600 0.75rem/1 var(--mono);
+}
+
+.note {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--note-bg);
+}
+
+.note .label { color: var(--note); }
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 560px) {
+  .masthead { padding-top: 32px; }
+  h1 { font-size: 1.8rem; }
+  .contents ol { columns: 1; }
+  .entry {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  .number { width: 36px; height: 36px; font-size: 0.85rem; }
+}
+
+/* ------------------------------------------------------------ print */
+
+@media print {
+  :root {
+    --bg: #fff; --card: #fff; --ink: #000; --muted: #444; --line: #bbb;
+    --accent: #000; --accent-soft: #eee; --code-bg: #eee;
+    --note: #000; --note-bg: #eee; --yes: #000; --yes-bg: #eee; --no: #000; --no-bg: #eee;
+  }
+  body { font-size: 10.5pt; }
+  .masthead { padding-top: 0; }
+  .contents { display: none; }
+  .entry { break-inside: avoid; }
+  .number { border: 1px solid var(--line); background: none; }
+}
+</style>
+</head>
+<body>
+<!-- This file is the query log itself: there is no spreadsheet or script
+     behind it. To log a query, add a line to the contents list and an
+     <article> to the entries, each just above its marker comment. -->
+<header class="masthead">
+  <p class="kicker">Azure AI Project</p>
+  <h1>Query log</h1>
+</header>
+<main>
+  <details class="contents" open>
+    <summary>Contents</summary>
+    <ol>
+      <li><a href="#q-1"><span class="n">1</span><span class="q">Keep an xlsx file documenting all my queries and a short form of how they were answered. Any prompt beginning with //- is a query to document; anything else is acted on as usual and stays out of the log.</span></a></li>
+      <li><a href="#q-2"><span class="n">2</span><span class="q">Build a bare-bones browser document processing system: customers submit a request with supporting documents, an Azure HTTP-triggered Function validates and stores them, creates a ticket ID and starts OpenAI analysis; staff view submissions, summaries, key information, files and status on a dashboard.</span></a></li>
+      <li><a href="#q-3"><span class="n">3</span><span class="q">Where do I configure my API key?</span></a></li>
+      <li><a href="#q-4"><span class="n">4</span><span class="q">API key added</span></a></li>
+      <li><a href="#q-5"><span class="n">5</span><span class="q">Since we&#x27;re already using Azure for the backend, could we also host the website on Azure, specifically the client-facing interface and the internal operator dashboard? What would the process look like, and which Azure services would we use to host, deploy and manage both interfaces?</span></a></li>
+      <li><a href="#q-6"><span class="n">6</span><span class="q">Doesn&#x27;t the first method depend on a Function being awake to serve the initial page? I assume when a client opens the URL, or an employee opens the dashboard, our backend can cold start to serve the static page, as opposed to using Azure resources to host 24/7.</span></a></li>
+      <li><a href="#q-7"><span class="n">7</span><span class="q">Let&#x27;s go with option 1. I assume this is similar or close to identical to the current implementation; point me to the code so I can review.</span></a></li>
+      <li><a href="#q-8"><span class="n">8</span><span class="q">Walk me through the steps to deploy something like this.</span></a></li>
+      <li><a href="#q-9"><span class="n">9</span><span class="q">Let&#x27;s not use the CLI; more efficient ways of deploying can be done via extensions and the portal. Walk me through those steps.</span></a></li>
+      <li><a href="#q-10"><span class="n">10</span><span class="q">So environment variables are added to storage? Why specifically there, what does it represent, what types of data about an application are stored there, and what are the relevant security concerns?</span></a></li>
+      <li><a href="#q-11"><span class="n">11</span><span class="q">my env var for staff access key is [redacted] but its not be accepted by the function app dashboard is it trying to use local settings?</span></a></li>
+      <li><a href="#q-12"><span class="n">12</span><span class="q">dashboard responds with 500 error</span></a></li>
+      <li><a href="#q-13"><span class="n">13</span><span class="q">lets specify a bit more. lets have the sites portal be a request to get a device fixed, with the ability to add photos state issues and offer possible indications to how a device was broken. lets also have a drop down for common items that need repair, phone, desktop, laptop, tablet. then other which can be specified. from the dashboard side, summerize the customers greivence using our AI intergration. indicate what device needs repair, predict possible solutions based on the customers entry.</span></a></li>
+      <li><a href="#q-14"><span class="n">14</span><span class="q">https://fonts.google.com/icons lets make use of the google icons site to add any relevant icons</span></a></li>
+      <li><a href="#q-15"><span class="n">15</span><span class="q">this button style for submission of request is great, intergrate it. (pasted btn-96 CSS)</span></a></li>
+      <li><a href="#q-16"><span class="n">16</span><span class="q">lets also update the HTML and CSS so you can jump between portal and dashboard easily.</span></a></li>
+      <li><a href="#q-17"><span class="n">17</span><span class="q">change font style to jetbrains mono</span></a></li>
+      <li><a href="#q-18"><span class="n">18</span><span class="q">lets keep the background playful and abstract but air on the side of simplicity, use this photo as referance for building elements do not use it as more then referance. (reference image attached)</span></a></li>
+      <li><a href="#q-19"><span class="n">19</span><span class="q">lets split the CSS from the HTML</span></a></li>
+      <li><a href="#q-20"><span class="n">20</span><span class="q">group CSS and HTML into own respective folders inside the web folder</span></a></li>
+      <li><a href="#q-21"><span class="n">21</span><span class="q">This all seems very verbose; maybe a tiered system would work better, revealing more information as the technician needs it, starting with the higher-level most important info first.</span></a></li>
+      <li><a href="#q-22"><span class="n">22</span><span class="q">break and abstract the src js into a few different files with sensible names seperating responsiblities.</span></a></li>
+      <li><a href="#q-23"><span class="n">23</span><span class="q">create 10 fake entries that a customer might have to test</span></a></li>
+      <!-- next contents line goes above this comment -->
+    </ol>
+  </details>
+    <section class="entries">
+      <article class="entry" id="q-1">
+        <a class="number" href="#q-1" aria-label="Link to entry 1">1</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Query log</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Keep an xlsx file documenting all my queries and a short form of how they were answered. Any prompt beginning with //- is a query to document; anything else is acted on as usual and stays out of the log.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Created <code>Query_Log.xlsx</code> in the project root, with a script that adds one row per logged query.</p></div>
+          <ul><li><strong>Columns:</strong> #, Date, Query, How it was answered.</li><li><strong>Script:</strong> <code>scripts/log_query.py</code> appends the rows.</li><li><strong>Rule:</strong> each <code>//-</code> prompt gets one row from now on; unprefixed prompts are not logged.</li><li><strong>Deployment:</strong> both files are excluded from Azure deployment via <code>.funcignore</code>.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-2">
+        <a class="number" href="#q-2" aria-label="Link to entry 2">2</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Build</li><li class="topic">Azure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Build a bare-bones browser document processing system: customers submit a request with supporting documents, an Azure HTTP-triggered Function validates and stores them, creates a ticket ID and starts OpenAI analysis; staff view submissions, summaries, key information, files and status on a dashboard.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Built it with Azure Functions, Blob Storage and a queue.</p></div>
+          <ul><li><strong>Customer form:</strong> <code>/portal</code>.</li><li><strong>Staff dashboard:</strong> <code>/dashboard</code>, protected by a shared staff key.</li><li><strong>Background function:</strong> sends the request and documents to OpenAI for a structured summary.</li><li><strong>Statuses:</strong> pending, processing, completed and manual review.</li></ul>
+          <aside class="note"><p class="label">Note</p><p>Tested locally end to end except the real OpenAI call, which needs an API key.</p></aside>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-3">
+        <a class="number" href="#q-3" aria-label="Link to entry 3">3</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Setup</li><li class="topic">Security</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Where do I configure my API key?</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>In <code>local.settings.json</code>, on the <code>OPENAI_API_KEY</code> line.</p></div>
+          <ul><li><strong>Afterwards:</strong> restart with <code>.\start.ps1</code>.</li><li><strong>Git:</strong> the file is git-ignored.</li><li><strong>When deployed:</strong> the key goes in the Function App&#x27;s settings in the Azure Portal instead.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-4">
+        <a class="number" href="#q-4" aria-label="Link to entry 4">4</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Setup</li><li class="topic">Troubleshooting</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">API key added</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>OpenAI accepted the key but refused the request because the account had no credits.</p></div>
+          <ul><li><strong>What was done:</strong> restarted the system to load the key and ran a realistic test submission.</li><li><strong>Error:</strong> a 429 &#x27;no credits remaining&#x27;, so the ticket went to manual review.</li></ul>
+          <h4>Fix</h4>
+          <ol><li>Add credits on the OpenAI billing page.</li><li>Click Re-run analysis on ticket <code>REQ-20261126-0430B68E</code>.</li></ol>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-5">
+        <a class="number" href="#q-5" aria-label="Link to entry 5">5</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Deployment</li><li class="topic">Azure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Since we&#x27;re already using Azure for the backend, could we also host the website on Azure, specifically the client-facing interface and the internal operator dashboard? What would the process look like, and which Azure services would we use to host, deploy and manage both interfaces?</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p><span class="verdict yes">Yes</span> There is a simple way and a proper way.</p></div>
+          <h4>Simplest</h4>
+          <ul><li>Deploy the existing Function App, which already serves both pages.</li></ul>
+          <h4>Proper setup</h4>
+          <ul><li><strong>Pages:</strong> Azure Static Web Apps.</li><li><strong>API:</strong> the Function App, linked to the Static Web App.</li><li><strong>Operator sign-in:</strong> Microsoft Entra ID, protecting the operator dashboard.</li><li><strong>Deployment:</strong> GitHub Actions.</li><li><strong>Management:</strong> Application Insights plus a cost budget.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-6">
+        <a class="number" href="#q-6" aria-label="Link to entry 6">6</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Deployment</li><li class="topic">Azure</li><li class="topic">Cost</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Doesn&#x27;t the first method depend on a Function being awake to serve the initial page? I assume when a client opens the URL, or an employee opens the dashboard, our backend can cold start to serve the static page, as opposed to using Azure resources to host 24/7.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p><span class="verdict yes">Yes</span> On the pay-per-use plan the Function App sleeps when idle and wakes on the next request.</p></div>
+          <ul><li><strong>Effect:</strong> the first page load after idle takes several seconds.</li><li><strong>Static hosting is not 24/7 compute:</strong> the files just sit on Azure&#x27;s web servers, load instantly and cost nothing while idle.</li><li><strong>With static hosting:</strong> the cold start moves to the first API call (Submit, or the ticket list), which feels better than a blank page.</li><li><strong>Removing cold starts entirely:</strong> means paying for an always-warm instance.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-7">
+        <a class="number" href="#q-7" aria-label="Link to entry 7">7</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Deployment</li><li class="topic">Code review</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Let&#x27;s go with option 1. I assume this is similar or close to identical to the current implementation; point me to the code so I can review.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p><span class="verdict confirmed">Confirmed</span> Option 1 deploys the current code unchanged, with only settings differing in Azure.</p></div>
+          <h4>Where to review</h4>
+          <ul><li><code>function_app.py</code>: page serving, submission, background analysis and the staff API.</li><li><code>analysis.py</code>: the OpenAI step.</li><li><code>store.py</code>: storage.</li><li><code>web/</code>: the two pages.</li><li><code>host.json</code>, <code>requirements.txt</code> and <code>.funcignore</code>: the deployment config.</li></ul>
+          <h4>To settle before deploying</h4>
+          <ul><li>A strong staff key.</li><li>The unprotected public form.</li><li>The leftover chat endpoint.</li><li>The storage connection setting.</li><li>The unverified event-loop fix.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-8">
+        <a class="number" href="#q-8" aria-label="Link to entry 8">8</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Deployment</li><li class="topic">Azure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Walk me through the steps to deploy something like this.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Seven steps, using the command line.</p></div>
+          <ol><li>Create an Azure account.</li><li>Install the Azure CLI and sign in.</li><li>Create a resource group, Storage account and Function App.</li><li><strong>Enter the three settings:</strong> OpenAI key, model, and a strong staff key.</li><li>Publish with <code>func azure functionapp publish</code>.</li><li>Test the live URLs.</li><li>Set a spending budget.</li></ol>
+          <aside class="note"><p class="label">Note</p><p>Also confirmed the event-loop fix by running two analyses in a row; both completed.</p></aside>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-9">
+        <a class="number" href="#q-9" aria-label="Link to entry 9">9</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Deployment</li><li class="topic">Azure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">Let&#x27;s not use the CLI; more efficient ways of deploying can be done via extensions and the portal. Walk me through those steps.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Four stages, all graphical.</p></div>
+          <ol><li><strong>Create the Function App:</strong> in the Azure Portal, with the Consumption plan, Node.js, Windows, the <code>docintake-rg</code> group and the storage account.</li><li><strong>Add the three settings:</strong> under Environment variables.</li><li><strong>Deploy from VS Code:</strong> with the Azure Functions extension, right-click the app, choose Deploy to Function App, and decline uploading local settings.</li><li><strong>Test and guard:</strong> open the live <code>/portal</code> and <code>/dashboard</code> URLs, then set a budget alert.</li></ol>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-10">
+        <a class="number" href="#q-10" aria-label="Link to entry 10">10</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Security</li><li class="topic">Azure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">So environment variables are added to storage? Why specifically there, what does it represent, what types of data about an application are stored there, and what are the relevant security concerns?</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>They are not in the storage account; they are part of the Function App&#x27;s own configuration.</p></div>
+          <ul><li><strong>How they work:</strong> Azure stores them encrypted and hands them to the code when it starts.</li><li><strong>What they hold:</strong> configuration and secrets (API keys, connection strings, the model name, platform settings), never customer data.</li></ul>
+          <h4>Main concerns</h4>
+          <ul><li>Anyone with edit access to the app can read them.</li><li>The storage connection string unlocks every customer file.</li><li>All code and libraries in the app can read them.</li><li>They can leak through logs or screenshots.</li></ul>
+          <aside class="note"><p class="label">Note</p><p>Key Vault and managed identity are the stronger options.</p></aside>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-11">
+        <a class="number" href="#q-11" aria-label="Link to entry 11">11</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Troubleshooting</li><li class="topic">Deployment</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">my env var for staff access key is [redacted] but its not be accepted by the function app dashboard is it trying to use local settings?</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p><span class="verdict no">No</span> <code>local.settings.json</code> is excluded from the deploy and Azure never reads it.</p></div>
+          <ul><li><strong>What the message means:</strong> &#x27;That key was not accepted&#x27; is a 401, so the server has a <code>STAFF_ACCESS_KEY</code> set but it differs from what was typed.</li><li><strong>Most likely cause:</strong> the portal change was not applied or saved.</li><li><strong>Other possibility:</strong> the page open is localhost, which uses the local key.</li></ul>
+          <h4>Fix</h4>
+          <ol><li>Apply and Confirm the setting in Azure.</li><li>Let the app restart.</li><li>Retype the key exactly.</li></ol>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-12">
+        <a class="number" href="#q-12" aria-label="Link to entry 12">12</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Troubleshooting</li><li class="topic">Azure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">dashboard responds with 500 error</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>The 500 points at the storage connection in <code>src/store.js</code> rather than the staff key.</p></div>
+          <ul><li><strong>What works:</strong> on the live site the pages load and the staff key is now accepted.</li><li><strong>What fails:</strong> <code>/api/tickets</code> fails instantly with a 500.</li><li><strong>What the code needs:</strong> a full connection string in <code>AzureWebJobsStorage</code>.</li><li><strong>Likely state in Azure:</strong> identity-based storage settings (<code>AzureWebJobsStorage__accountName</code>) or no usable value.</li></ul>
+          <aside class="note"><p class="label">Note</p><p>Next step is to check the <code>AzureWebJobsStorage</code> settings in the Function App&#x27;s environment variables.</p></aside>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-13">
+        <a class="number" href="#q-13" aria-label="Link to entry 13">13</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Build</li><li class="topic">Portal</li><li class="topic">AI analysis</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">lets specify a bit more. lets have the sites portal be a request to get a device fixed, with the ability to add photos state issues and offer possible indications to how a device was broken. lets also have a drop down for common items that need repair, phone, desktop, laptop, tablet. then other which can be specified. from the dashboard side, summerize the customers greivence using our AI intergration. indicate what device needs repair, predict possible solutions based on the customers entry.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Reworked the app into a device repair intake.</p></div>
+          <h4>The portal form now has</h4>
+          <ul><li><strong>Device dropdown:</strong> Phone, Desktop, Laptop, Tablet, or Other with a free-text box.</li><li>A fault description.</li><li><strong>Cause:</strong> optional checkboxes and a note.</li><li>Photo uploads.</li></ul>
+          <h4>The AI analysis, shown on the staff dashboard, now returns</h4>
+          <ul><li>A summary of the problem.</li><li>The identified device.</li><li>The likely cause.</li><li>Photo observations.</li><li>Ranked possible solutions.</li></ul>
+          <aside class="note"><p class="label">Note</p><p>Tested locally end to end with two requests; not yet deployed to Azure.</p></aside>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-14">
+        <a class="number" href="#q-14" aria-label="Link to entry 14">14</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Styling</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">https://fonts.google.com/icons lets make use of the google icons site to add any relevant icons</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Added Google Material Symbols to the portal and dashboard.</p></div>
+          <ul><li><strong>How:</strong> via the Google Fonts stylesheet, loading only the icons used.</li><li><strong>Where icons appear:</strong> the form fields, the device dropdown (changes with the selection), status badges, device types, dashboard section headings and buttons.</li><li><strong>Check:</strong> all icon names were checked against Google&#x27;s official list.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-15">
+        <a class="number" href="#q-15" aria-label="Link to entry 15">15</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Styling</li><li class="topic">Portal</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">this button style for submission of request is great, intergrate it. (pasted btn-96 CSS)</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Integrated the btn-96 style as the portal&#x27;s submit button.</p></div>
+          <ul><li><strong>Effect:</strong> the face tilts back on hover and a progress bar runs behind it.</li><li><strong>Colour:</strong> recoloured from black and white to the site&#x27;s blue, so it shows against the white form card.</li><li><strong>While submitting:</strong> the hover effect is disabled.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-16">
+        <a class="number" href="#q-16" aria-label="Link to entry 16">16</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Styling</li><li class="topic">Portal</li><li class="topic">Dashboard</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">lets also update the HTML and CSS so you can jump between portal and dashboard easily.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Added the same top bar to both pages.</p></div>
+          <ul><li><strong>Links:</strong> Customer portal and Staff dashboard, with the current page highlighted.</li></ul>
+          <h4>Checked in a headless browser</h4>
+          <ul><li>The links work in both directions.</li><li>The staff sign-in survives the round trip.</li><li>The bar fits at phone width.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-17">
+        <a class="number" href="#q-17" aria-label="Link to entry 17">17</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Styling</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">change font style to jetbrains mono</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Switched all text on the portal and dashboard to JetBrains Mono, loaded from Google Fonts.</p></div>
+          <ul><li><strong>Side effect:</strong> monospaced text runs wider, so the dashboard list was adjusted to still fit.</li><li><strong>Date and time:</strong> now sit on two lines.</li><li><strong>Issue preview:</strong> limited to three lines.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-18">
+        <a class="number" href="#q-18" aria-label="Link to entry 18">18</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Styling</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">lets keep the background playful and abstract but air on the side of simplicity, use this photo as referance for building elements do not use it as more then referance. (reference image attached)</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Added a fixed decorative backdrop to the portal and dashboard, built from scratch.</p></div>
+          <ul><li><strong>Elements:</strong> two soft blobs, a dot grid, concentric rings and five small marks, the same kinds of elements as the reference.</li><li><strong>Colour:</strong> the site&#x27;s blue with one warm accent.</li><li><strong>Phone widths:</strong> only the blobs remain, so the content stays uncluttered.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-19">
+        <a class="number" href="#q-19" aria-label="Link to entry 19">19</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Project structure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">lets split the CSS from the HTML</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Moved each page&#x27;s <code>&lt;style&gt;</code> block into its own file.</p></div>
+          <ul><li><strong>Files:</strong> <code>web/portal.css</code> and <code>web/dashboard.css</code>, linked from the HTML.</li><li><strong>Routes:</strong> <code>/portal.css</code> and <code>/dashboard.css</code>, added in <code>src/app.js</code> to serve them.</li><li><strong>Verified:</strong> against the running app, both pages and both stylesheets return 200 with the right content types.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-20">
+        <a class="number" href="#q-20" aria-label="Link to entry 20">20</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Project structure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">group CSS and HTML into own respective folders inside the web folder</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Moved the pages to <code>web/html/</code> and the stylesheets to <code>web/css/</code>.</p></div>
+          <ul><li><strong>Stylesheet addresses:</strong> the server now serves them at <code>/css/portal.css</code> and <code>/css/dashboard.css</code>.</li><li><strong>Page addresses:</strong> <code>/portal</code> and <code>/dashboard</code> are unchanged.</li><li><strong>Verified:</strong> locally, both pages load with their styles applied.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-21">
+        <a class="number" href="#q-21" aria-label="Link to entry 21">21</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Dashboard</li><li class="topic">AI analysis</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">This all seems very verbose; maybe a tiered system would work better, revealing more information as the technician needs it, starting with the higher-level most important info first.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Rebuilt the ticket view in three tiers.</p></div>
+          <ol><li><strong>Always visible:</strong> an At a glance card with the device, a one-line fault, and suggested steps as titles with likelihood.</li><li><strong>One click:</strong> each step opens to its reasoning.</li><li><strong>Collapsed:</strong> background sections (full problem and cause, photos, customer&#x27;s own words), with an Expand all control.</li></ol>
+          <h4>Also</h4>
+          <ul><li><strong>Headline:</strong> added a short AI headline field, which the request list now shows too.</li><li><strong>Checked:</strong> in a headless browser with mouse, keyboard and phone width.</li></ul>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-22">
+        <a class="number" href="#q-22" aria-label="Link to entry 22">22</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Project structure</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">break and abstract the src js into a few different files with sensible names seperating responsiblities.</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Split <code>src/app.js</code> (about 500 lines) by responsibility.</p></div>
+          <ul><li><strong>Function files:</strong> <code>pages.js</code>, <code>submit.js</code>, <code>staff.js</code>, <code>queue.js</code> and <code>chat.js</code> each register their own functions.</li><li><strong>Shared helpers:</strong> <code>validation.js</code>, <code>tickets.js</code> and <code>http.js</code>.</li><li><strong>Entry point:</strong> <code>app.js</code> is now short; it lists the URLs and loads the other files.</li></ul>
+          <aside class="note"><p class="label">Note</p><p>Behaviour is unchanged. A 42-step scenario gave identical results before and after, and the running host shows the same 11 functions and routes.</p></aside>
+          </div>
+        </div>
+      </article>
+      <article class="entry" id="q-23">
+        <a class="number" href="#q-23" aria-label="Link to entry 23">23</a>
+        <div class="exchange">
+          <ul class="topics" aria-label="Topics"><li class="topic">Testing</li><li class="topic">Portal</li><li class="topic">AI analysis</li></ul>
+          <p class="label">Asked</p>
+          <h3 class="asked">create 10 fake entries that a customer might have to test</h3>
+          <div class="answered">
+          <div class="lead"><p class="label">Short answer</p><p>Added <code>scripts/seed-tickets.js</code>, which sends ten made-up repair requests to the running app, and ran it: all ten tickets were created and analysed.</p></div>
+          <ul><li><strong>Run it:</strong> <code>node scripts/seed-tickets.js</code> while the app is running from <code>.\start.ps1</code>. An optional base URL can follow; it defaults to <code>http://localhost:7071</code>.</li><li><strong>How it works:</strong> each request is posted to <code>/api/submissions</code>, the same door the portal form uses, so it is validated, saved and analysed like a real one.</li><li><strong>Result:</strong> seven ended as <code>completed</code> and three as <code>manual_review</code>, the three written to need a person.</li><li><strong>Not deployed:</strong> <code>scripts/</code> was added to <code>.funcignore</code>, and the README now mentions the script.</li></ul>
+          <h4>The ten requests</h4>
+          <ol><li>Phone with a cracked screen after a drop.</li><li>Laptop that will not turn on after a coffee spill.</li><li>Desktop with no display after a storm.</li><li>Tablet that will not charge.</li><li>Gaming laptop that overheats and shuts off.</li><li>Phone with a swollen battery (manual review: safety risk).</li><li>Games console with a bent HDMI port, entered as an Other device.</li><li>Laptop that is slow and shows blue screens after a Windows update.</li><li>A vague one-line request (manual review: too unclear).</li><li>A complaint about an earlier repair (manual review: needs human judgement).</li></ol>
+          <aside class="note"><p class="label">Note</p><p>None of the requests has photos, so photo handling is not covered. Every run adds ten more tickets and uses a little OpenAI credit. The customers are invented and use example.com addresses.</p></aside>
+          </div>
+        </div>
+      </article>
+      <!-- next entry goes above this comment -->
+    </section>
+</main>
+</body>
+</html>
