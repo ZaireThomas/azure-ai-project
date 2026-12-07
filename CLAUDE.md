@@ -57,7 +57,20 @@ See `README.md`. `.\start.ps1` starts Azurite and the Functions host on port 707
 The app is Node.js (`src/` and `web/`). `npm test` runs the checks in `test/`;
 `npm run format` runs Prettier over the JavaScript and CSS.
 
-`query-log/` holds `Query_Log.html` and `Control_Flow_Artifact.pdf`. It is
-separate from the app and is never deployed. Chat transcripts exported there as
-`.txt` are ignored by git because they can contain the OpenAI key: never commit
-them or quote the key from them.
+`query-log/` holds `Query_Log.html`, `Control_Flow_Artifact.pdf` and chat
+transcripts (`.txt`). It is separate from the app and is never deployed.
+
+The repository is public. The transcripts in git were redacted before they were
+added. A new export is ignored by git until it has been redacted, and must not
+be committed as it is. To publish one:
+
+1. Read the whole file. Values are often split across wrapped lines.
+2. Replace every private value with a `[REDACTED-...]` marker: API and staff
+   keys, email addresses, real names, the Windows username in paths, Azure
+   tenant and subscription IDs, the storage account name and the live site's
+   address.
+3. Run `npm test`; `test/no-secrets.test.js` must pass.
+4. Add it with `git add -f`.
+
+Never quote a key or other secret from a transcript or from
+`local.settings.json`.

@@ -33,11 +33,14 @@ web/                    the two pages customers and staff see
 test/                   automated checks, run with `npm test`
   validation.test.js    the form and photo checks in src/validation.js
   in-sync.test.js       things that must match between the pages and the backend
+  no-secrets.test.js    that no published file holds a key or private details
 query-log/              a record of building this (separate from the site, never
                         deployed)
   Query_Log.html        the log of questions asked along the way
   Control_Flow_Artifact.pdf
                         "Repair Request Flow", a two-page diagram of the system
+  *.txt                 chat transcripts from building this, with keys and
+                        private details replaced by [REDACTED-...] markers
 
 scripts/
   seed-tickets.js       sends ten made-up repair requests, for testing
@@ -111,8 +114,18 @@ npm run format    # tidies the layout of the JavaScript and CSS with Prettier
 ```
 
 The tests need neither Azurite nor an OpenAI key, and cost nothing to run.
-Chat transcripts exported into `query-log/` as `.txt` files are ignored by git,
-because they can contain the OpenAI key.
+
+### Adding a chat transcript
+
+A transcript exported into `query-log/` as a `.txt` file is ignored by git at
+first, because a fresh export can contain the OpenAI key, your email address,
+Azure IDs and the live site's address. To publish one:
+
+1. Replace every private value in it with a marker such as `[REDACTED-EMAIL]`.
+2. Run `npm test`. It reads every transcript in the folder and fails if one
+   still holds a key, an email address, a Windows user folder or the live
+   site's address.
+3. Add it on purpose: `git add -f query-log/<name>.txt`, then commit.
 
 ## Deploying to Azure
 

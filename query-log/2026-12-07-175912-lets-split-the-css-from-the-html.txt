@@ -1,0 +1,1120 @@
+
+> <ide_opened_file>The user opened the file
+  c:\Users\[REDACTED-USER]\Desktop\Azure_AI_Project\web\dashboard.html in the IDE. This
+  may or may not be related to the current task.</ide_opened_file>
+
+> // lets split the CSS from the HTML
+
+  Searched for 3 patterns, read 3 files (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" && echo "--- host.json" &&
+      cat host.json && echo "--- .funcignore" && cat .funcignore && echo "---
+      package.json" &&…)
+  ⎿  --- host.json
+     {
+       "version": "2.0",
+     … +96 lines (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" && node -e '
+      const fs = require("fs");…)
+  ⎿  web/portal.html "\n" 180 css lines
+     web/dashboard.html "\n" 216 css lines
+     warning: in the working copy of 'web/dashboard.html', LF will be repla
+     … +48 lines (ctrl+o to expand)
+
+● Update(src\app.js)
+  ⎿  Added 1 line
+       4   * Pages
+       5   *     GET  /portal                       customer repair reque
+          st form
+       6   *     GET  /dashboard                    staff dashboard (asks
+           for the staff key)
+       7 + *     GET  /portal.css, /dashboard.css   each page's styleshee
+         +t                                                              
+       8   *
+       9   * Customer API
+      10   *     POST /api/submissions              multipart form: name,
+           email,
+
+● Update(src\app.js)
+  ⎿  Added 8 lines, removed 1 line
+       88 
+       89  // -----------------------------------------------------------
+           ----- pages
+       90 
+       91 +const WEB_TYPES = {                                           
+       92 +  ".html": "text/html; charset=utf-8",                        
+       93 +  ".css": "text/css; charset=utf-8",                          
+       94 +};                                                            
+       95 +                                                              
+       96 +/** Serve one file from web/. The filename always comes from t
+          +he routes below,                                              
+       97 + *  never from the request. */                                
+       98  async function page(filename) {
+       99    return {
+      100      body: await fs.readFile(path.join(WEB_DIR, filename), "utf
+           8"),
+      101      headers: {
+       95 -      "Content-Type": "text/html; charset=utf-8",             
+      102 +      "Content-Type": WEB_TYPES[path.extname(filename)],      
+      103        "X-Content-Type-Options": "nosniff",
+      104        "Cache-Control": "no-store",
+      105      },
+
+● Update(src\app.js)
+  ⎿  Added 10 lines
+      120    handler: () => page("dashboard.html"),
+      121  });
+      122 
+      123 +// Each page links its own stylesheet: web/portal.css and web/
+          +dashboard.css.                                                
+      124 +for (const name of ["portal", "dashboard"]) {                 
+      125 +  app.http(`${name}_css`, {                                   
+      126 +    methods: ["GET"],                                         
+      127 +    authLevel: "anonymous",                                   
+      128 +    route: `${name}.css`,                                     
+      129 +    handler: () => page(`${name}.css`),                       
+      130 +  });                                                         
+      131 +}                                                             
+      132 +                                                              
+      133  // -----------------------------------------------------------
+           ----- submitting
+      134 
+      135  /** Drop any path and unusual characters from a browser-suppli
+           ed filename. */
+
+● Update(README.md)
+  ⎿  Added 2 lines
+      13    store.js              saving and loading tickets and photos (
+          Blob Storage)
+      14  web/                    the two pages customers and staff see
+      15    portal.html           customer repair request form
+      16 +  portal.css            its styles                             
+      17    dashboard.html        staff dashboard
+      18 +  dashboard.css         its styles                             
+      19  query-log/              Query_Log.xlsx and the script that adds
+           rows to it
+      20                          (Python, separate from the site, never
+          deployed)
+      21 
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" && sed -i 's|Purely visual.
+      Kept the same in both pages.|Purely visual. Kept the same in both
+      stylesheets.|; s|Kept…)
+  ⎿  web/dashboard.css:18:   rings and a few small marks. Purely visual. Ke
+     pt the same in both stylesheets. */
+     web/dashboard.css:49:/* The top bar and its portal/dashboard links. Ke
+     … +48 lines (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" && node --check src/app.js
+      && for p in portal dashboard portal.css dashboard.css; do curl -s -o
+      "$TEMP/out_$p" -w "…)
+  ⎿  portal -> 200 text/html; charset=utf-8 10467B
+     dashboard -> 200 text/html; charset=utf-8 16800B
+     portal.css -> 200 text/css; charset=utf-8 7852B
+     … +4 lines (ctrl+o to expand)
+
+● PowerShell(query-log\.venv\Scripts\python.exe query-log\log_query.py "lets
+            split the CSS from the HTML" "Moved each page's <style> block into
+            its own file (web/portal.css,…)
+  ⎿  Logged entry 19 to C:\Users\[REDACTED-USER]\Desktop\Azure_AI_Project\query-log\Q
+     uery_Log.xlsx
+
+● The CSS now lives in its own files: web/portal.css and web/dashboard.css. Each
+  page links its stylesheet with a single <link> tag where the <style> block
+  used to be.
+
+  I checked against your running app on port 7071: both pages and both
+  stylesheets return 200, and the served CSS is identical to the files. I did
+  not open the pages in a browser, so the visual result is unchecked.
+
+  - Serving: the pages are served by the Functions backend, so I added
+    /portal.css and /dashboard.css routes in src/app.js (src/app.js#L90-L127).
+  - CSS content: the rules are moved as they were, only un-indented. I updated
+    three comments that pointed at the other .html file to point at the .css
+    file instead.
+  - README: the web/ file listing in README.md now includes the two new files.
+
+  I kept one stylesheet per page rather than one combined file because the two
+  pages style button, .card, main and ul.files differently.
+
+  Two things I left alone:
+  - The dashboard's script still sets a few small inline styles (such as
+    margin-top:16px) in web/dashboard.html (web/dashboard.html#L488-L525).
+  - The backdrop and top-bar rules are still duplicated in both stylesheets;
+    they could move to a shared file now that the CSS is external.
+
+  The query is logged as entry 19.
+
+> //break and abstract the src js into a few different files with sensible
+  names seperating responsiblities.
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" && wc -l src/* && git status
+      --short && grep -rn "src/\|app\.js\|analysis\.js\|store\.js"
+      --include=*.md --include=…)
+  ⎿    201 src/analysis.js
+       497 src/app.js
+        92 src/store.js
+     … +30 lines (ctrl+o to expand)
+
+  Read 3 files (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  Error: Exit code 1
+     cp: -r not specified; omitting directory 'web/css'
+     cp: -r not specified; omitting directory 'web/html'
+
+● Before splitting src/app.js, I'm backing it up and snapshotting the app's
+  functions. I also noticed web/ has new css and html subfolders, so I'm
+  checking what changed before going further. · summary
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" && ls -laR web && git status
+      --short && grep -n "WEB_DIR\|page(\|\.css\|\.html" src/app.js && grep -n
+      'rel="stylesh…)
+  ⎿  web:
+     total 12
+     drwxr-xr-x 1 [REDACTED-USER] 197609 0 Dec  6 18:10 .
+     … +60 lines (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  Error: Exit code 1
+     src/app.js C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5
+     d1-d48c-4ee1-986f-88df9253fda0/scratchpad/orig/src/app.js differ: char 230,
+     line 7
+     node:internal/modules/cjs/loader:1568
+       throw err;
+       ^
+
+     Error: Cannot find module 'C:\Users\[REDACTED-USER]\AppData\Local\Temp\claude\24cde64
+     e26b955ac\3427a5d1-d48c-4ee1-986f-88df9253fda0\scratchpad\fnlist.js'
+         at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+         at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+         at defaultResolveImplForCJSLoading
+     (node:internal/modules/cjs/loader:1142:10)
+
+     … +10 lines (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  7c7,8
+     <  *     GET  /portal.css, /dashboard.css   each page's stylesheet
+     ---
+     … +67 lines (ctrl+o to expand)
+
+● Someone else's change split web/ into html/ and css/, and src/app.js now
+  serves from there, so the pages load again. I'm building the split on top of
+  that and re-taking the backup. · summary
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  chat             httpTrigger in api/chat POST function | http out
+     dashboard_css    httpTrigger in css/dashboard.css GET anonymous | http
+      out
+     … +82 lines (ctrl+o to expand)
+  Made 1 scratchpad edit +194 (ctrl+o to expand)
+
+● Bash(cd "C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d4
+      8c-4ee1-986f-88df9253fda0/scratchpad" && node harness.js orig/src/app.js >
+      before.txt;…)
+  ⎿  exit 0
+     852 before.txt
+     42
+     … +100 lines (ctrl+o to expand)
+  ⎿  Shell cwd was reset to c:\Users\[REDACTED-USER]\Desktop\Azure_AI_Project
+
+● Write(src\http.js)
+  ⎿  Wrote 8 lines to src\http.js
+      1 /**
+      2  * Small helpers shared by the HTTP functions.
+      3  */
+      4
+      5 /** A JSON response: `json({ error: "..." }, 404)`. The status de
+        faults to 200. */
+      6 const json = (body, status = 200) => ({ status, jsonBody: body })
+        ;
+      7
+      8 module.exports = { json };
+
+● Write(src\tickets.js)
+  ⎿  Wrote 58 lines to src\tickets.js
+       1 /**
+       2  * The ticket: the record kept for one repair request.
+       3  *
+       4  * This file says what a ticket looks like and how it is created
+          and changed.
+       5  * Where it is kept is store.js's business.
+       6  *
+       7  * A ticket's status is one of: pending, processing, completed,
+         manual_review.
+       8  */
+     … +50 lines (ctrl+o to expand)
+
+● Write(src\validation.js)
+  ⎿  Wrote 164 lines to src\validation.js
+       1 /**
+       2  * Checks on a repair request as it arrives from the portal's fo
+         rm.
+       3  *
+       4  * readSubmission turns the raw form into clean fields and photo
+         s, plus a list
+       5  * of problems to show the customer. Nothing here saves anything
+         .
+       6  */
+       7
+     … +157 lines (ctrl+o to expand)
+
+● Write(src\pages.js)
+  ⎿  Wrote 56 lines to src\pages.js
+      1 /**
+      2  * The pages: the customer portal, the staff dashboard and their
+        stylesheets,
+      3  * served from web/.
+      4  */
+      5
+      6 const fs = require("node:fs/promises");
+      7 const path = require("node:path");
+      8
+      9 const { app } = require("@azure/functions");
+     … +47 lines (ctrl+o to expand)
+
+● Write(src\queue.js)
+  ⎿  Wrote 65 lines to src\queue.js
+      1 /**
+      2  * The analysis queue and the background worker that empties it.
+      3  *
+      4  * Every ticket that needs analysing has its ID put on the "analy
+        sis-jobs"
+      5  * queue. `process` picks each one up, runs the OpenAI analysis a
+        nd records the
+      6  * result on the ticket.
+      7  */
+      8
+     … +57 lines (ctrl+o to expand)
+
+● Write(src\submit.js)
+  ⎿  Wrote 45 lines to src\submit.js
+       1 /**
+       2  * The customer API: receiving a repair request from the portal.
+       3  *
+       4  *     POST /api/submissions              multipart form: name,
+         email,
+       5  *                                        device_type, device_ot
+         her, request,
+       6  *                                        causes (0+), cause_det
+         ails,
+       7  *                                        photos (0-5 files) ->
+     … +39 lines (~1 KB) (ctrl+o to expand)
+
+● Write(src\staff.js)
+  ⎿  Wrote 119 lines to src\staff.js
+       1 /**
+       2  * The staff API, used by the dashboard. Every call needs the X-
+         Staff-Key header.
+       3  *
+       4  *     GET  /api/tickets                  all repair requests, n
+         ewest first
+       5  *     GET  /api/tickets/{id}             one ticket with its an
+         alysis
+       6  *     GET  /api/tickets/{id}/file?name=  download one uploaded
+         file
+     … +113 lines (ctrl+o to expand)
+
+● Write(src\chat.js)
+  ⎿  Wrote 58 lines to src\chat.js
+       1 /**
+       2  * The original single-turn chat endpoint, kept from the first v
+         ersion of the
+       3  * project. Nothing in the intake system uses it. It needs a fun
+         ction key.
+       4  *
+       5  *     POST /api/chat                     {"message", "previous_
+         response_id"?}
+       6  *                                        -> {"reply", "response
+         _id"}
+     … +52 lines (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  app.js unchanged since backup
+     /**
+      * Device repair intake and analysis backend.
+     … +36 lines (ctrl+o to expand)
+
+● The new files are written; now I'm replacing src/app.js with a short entry
+  point and running the before/after comparison.
+
+● Write(src\app.js)
+  ⎿  Couldn't write file
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  harness exit 0
+     126c126
+     <   "text": "16798 chars, starts \"<!doctype html>\\n<html lang=\\\"en
+     … +16 lines (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  app.js still equals backup
+     diff -r C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427
+     a5d1-d48c-4ee1-986f-88df9253fda0/scratchpad/orig/web/html/dashboard.ht
+     … +31 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(src\app.js)
+  ⎿  Added 22 lines, removed 482 lines
+        1  /**
+        2 - * Device repair intake and analysis backend.                 
+        2 + * Device repair intake and analysis backend: the entry point.
+        3   *
+        4 - * Pages                                                      
+        4 + * Azure Functions loads this file ("main" in package.json). I
+          +t only loads the                                              
+        5 + * files below, and each of those registers its own functions.
+        6 + *                                                            
+        7 + * pages.js                                                   
+        8   *     GET  /portal                       customer repair requ
+           est form
+        9   *     GET  /dashboard                    staff dashboard (ask
+           s for the staff key)
+       10   *     GET  /css/portal.css               each page's styleshe
+           et
+       11   *     GET  /css/dashboard.css
+       12   *
+       10 - * Customer API                                               
+       11 - *     POST /api/submissions              multipart form: name
+          -, email,                                                      
+       12 - *                                        device_type, device_
+          -other, request,                                               
+       13 - *                                        causes (0+), cause_d
+          -etails,                                                       
+       14 - *                                        photos (0-5 files) -
+          -> {"id", "status"}                                            
+       13 + * submit.js: the customer API                                
+       14 + *     POST /api/submissions              a repair request -> 
+          +{"id", "status"}                                              
+       15   *
+       16 - * Staff API (every call needs the X-Staff-Key header)        
+       16 + * staff.js: the staff API (every call needs the X-Staff-Key h
+          +eader)                                                        
+       17   *     GET  /api/tickets                  all repair requests,
+            newest first
+       18   *     GET  /api/tickets/{id}             one ticket with its
+           analysis
+       19   *     GET  /api/tickets/{id}/file?name=  download one uploade
+           d file
+       20   *     POST /api/tickets/{id}/reanalyze   run the AI analysis
+           again
+       21   *
+       22 - * Background                                                 
+       22 + * queue.js: background work                                  
+       23   *     Queue "analysis-jobs"              one message per tick
+           et; `process`
+       24   *                                        picks it up and call
+           s OpenAI
+       25   *
+       26 - * A ticket's status is one of: pending, processing, completed
+          -, manual_review.                                              
+       27 - */                                                           
+       28 -                                                              
+       29 -const crypto = require("node:crypto");                        
+       30 -const fs = require("node:fs/promises");                       
+       31 -const path = require("node:path");                            
+       32 -                                                              
+       33 -const { app, output } = require("@azure/functions");          
+       34 -const OpenAI = require("openai");                             
+       35 -                                                              
+       36 -const analysis = require("./analysis");                       
+       37 -const store = require("./store");                             
+       38 -                                                              
+       39 -const WEB_DIR = path.join(__dirname, "..", "web");            
+       40 -const QUEUE = "analysis-jobs";                                
+       41 -const STORAGE = "AzureWebJobsStorage";                        
+       42 -                                                              
+       43 -const MAX_FILES = 5;                                          
+       44 -const MAX_FILE_BYTES = 8 * 1024 * 1024;                       
+       45 -const MAX_BODY_BYTES = 25 * 1024 * 1024;                      
+       46 -const MAX_NAME_CHARS = 100;                                   
+       47 -const MAX_DEVICE_CHARS = 60;                                  
+       48 -const MAX_REQUEST_CHARS = 5000;                               
+       49 -const MAX_CAUSE_CHARS = 1000;                                 
+       50 -                                                              
+       51 -// The portal's device dropdown and "what might have caused it
+          -" checkboxes.                                                 
+       52 -// The keys are the form values in web/html/portal.html; the l
+          -abels are what gets                                           
+       53 -// stored on the ticket.                                      
+       54 -const DEVICE_TYPES = {                                        
+       55 -  phone: "Phone",                                             
+       56 -  desktop: "Desktop",                                         
+       57 -  laptop: "Laptop",                                           
+       58 -  tablet: "Tablet",                                           
+       59 -  other: "Other",                                             
+       60 -};                                                            
+       61 -const CAUSES = {                                              
+       62 -  drop: "Dropped or knocked",                                 
+       63 -  liquid: "Liquid or moisture",                               
+       64 -  power: "Power surge or charging problem",                   
+       65 -  heat: "Overheating",                                        
+       66 -  software: "Started after a software update or install",     
+       67 -  wear: "Gradual wear over time",                             
+       68 -  unknown: "Not sure",                                        
+       69 -};                                                            
+       70 -                                                              
+       71 -// Accepted photo types. The content type comes from this tabl
+          -e, never from                                                 
+       72 -// what the browser claims.                                   
+       73 -const ALLOWED_TYPES = {                                       
+       74 -  ".png": "image/png",                                        
+       75 -  ".jpg": "image/jpeg",                                       
+       76 -  ".jpeg": "image/jpeg",                                      
+       77 -  ".webp": "image/webp",                                      
+       78 -  ".gif": "image/gif",                                        
+       79 -};                                                            
+       80 -                                                              
+       81 -const TICKET_ID = /^REQ-\d{8}-[0-9A-F]{8}$/;                  
+       82 -const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;                   
+       83 -                                                              
+       84 -// Where `submit` and `reanalyze` put the ticket ID for `proce
+          -ss` to pick up.                                               
+       85 -const jobQueue = output.storageQueue({ queueName: QUEUE, conne
+          -ction: STORAGE });                                            
+       86 -                                                              
+       87 -const json = (body, status = 200) => ({ status, jsonBody: body
+          - });                                                          
+       88 -const now = () => new Date().toISOString();                   
+       89 -                                                              
+       90 -// -----------------------------------------------------------
+          ------ pages                                                   
+       91 -                                                              
+       92 -const WEB_TYPES = {                                           
+       93 -  ".html": "text/html; charset=utf-8",                        
+       94 -  ".css": "text/css; charset=utf-8",                          
+       95 -};                                                            
+       96 -                                                              
+       97 -/** Serve one file from web/. Files are grouped by type, so po
+          -rtal.html is in                                               
+       98 - *  web/html/ and portal.css in web/css/. The filename always 
+          -comes from the                                                
+       99 - *  routes below, never from the request. */                  
+      100 -async function page(filename) {                               
+      101 -  const ext = path.extname(filename);                         
+      102 -  return {                                                    
+      103 -    body: await fs.readFile(path.join(WEB_DIR, ext.slice(1), f
+          -ilename), "utf8"),                                            
+      104 -    headers: {                                                
+      105 -      "Content-Type": WEB_TYPES[ext],                         
+      106 -      "X-Content-Type-Options": "nosniff",                    
+      107 -      "Cache-Control": "no-store",                            
+      108 -    },                                                        
+      109 -  };                                                          
+      110 -}                                                             
+      111 -                                                              
+      112 -app.http("portal_page", {                                     
+      113 -  methods: ["GET"],                                           
+      114 -  authLevel: "anonymous",                                     
+      115 -  route: "portal",                                            
+      116 -  handler: () => page("portal.html"),                         
+      117 -});                                                           
+      118 -                                                              
+      119 -app.http("dashboard_page", {                                  
+      120 -  methods: ["GET"],                                           
+      121 -  authLevel: "anonymous",                                     
+      122 -  route: "dashboard",                                         
+      123 -  handler: () => page("dashboard.html"),                      
+      124 -});                                                           
+      125 -                                                              
+      126 -// Each page links its own stylesheet: web/css/portal.css and 
+      127 -// web/css/dashboard.css, served at the matching /css/ address
+          -.                                                             
+      128 -for (const name of ["portal", "dashboard"]) {                 
+      129 -  app.http(`${name}_css`, {                                   
+      130 -    methods: ["GET"],                                         
+      131 -    authLevel: "anonymous",                                   
+      132 -    route: `css/${name}.css`,                                 
+      133 -    handler: () => page(`${name}.css`),                       
+      134 -  });                                                         
+      135 -}                                                             
+      136 -                                                              
+      137 -// -----------------------------------------------------------
+          ------ submitting                                              
+      138 -                                                              
+      139 -/** Drop any path and unusual characters from a browser-suppli
+          -ed filename. */                                               
+      140 -function safeFilename(raw) {                                  
+      141 -  let name = raw.replaceAll("\\", "/").split("/").pop();      
+      142 -  name = name.replace(/[^A-Za-z0-9._ -]/g, "_").replace(/^[ .]
+          -+|[ .]+$/g, "");                                              
+      143 -  const dot = name.lastIndexOf(".");                          
+      144 -  return dot > 0                                              
+      145 -    ? name.slice(0, dot).slice(0, 80) + name.slice(dot).slice(
+          -0, 12)                                                        
+      146 -    : name.slice(0, 80);                                      
+      147 -}                                                             
+      148 -                                                              
+      149 -/** Cheap check that a file's bytes agree with its extension. 
+          -*/                                                            
+      150 -function contentMatches(ext, data) {                          
+      151 -  const startsWith = (...bytes) => data.subarray(0, bytes.leng
+          -th).equals(Buffer.from(bytes));                               
+      152 -  const ascii = (offset, word) =>                             
+      153 -    data.subarray(offset, offset + word.length).toString("lati
+          -n1") === word;                                                
+      154 -  switch (ext) {                                              
+      155 -    case ".pdf":                                              
+      156 -      return ascii(0, "%PDF-");                               
+      157 -    case ".png":                                              
+      158 -      return startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x
+          -1a, 0x0a);                                                    
+      159 -    case ".jpg":                                              
+      160 -    case ".jpeg":                                             
+      161 -      return startsWith(0xff, 0xd8, 0xff);                    
+      162 -    case ".gif":                                              
+      163 -      return ascii(0, "GIF87a") || ascii(0, "GIF89a");        
+      164 -    case ".webp":                                             
+      165 -      return ascii(0, "RIFF") && ascii(8, "WEBP");            
+      166 -    default:                                                  
+      167 -      return false;                                           
+      168 -  }                                                           
+      169 -}                                                             
+      170 -                                                              
+      171 -/** Validate the form. Returns { fields, files, errors }. */  
+      172 -async function readSubmission(form) {                         
+      173 -  const errors = [];                                          
+      174 -  const field = (key) => {                                    
+      175 -    const value = form.get(key);                              
+      176 -    return typeof value === "string" ? value.trim() : "";     
+      177 -  };                                                          
+      178 -  const name = field("name");                                 
+      179 -  const email = field("email");                               
+      180 -  const deviceType = field("device_type");                    
+      181 -  const deviceOther = field("device_other");                  
+      182 -  const requestText = field("request");                       
+      183 -  const causeDetails = field("cause_details");                
+      184 -  // The ticked causes are only a hint, so unknown values are 
+          -dropped, not rejected.                                        
+      185 -  const indications = [...new Set(form.getAll("causes"))]     
+      186 -    .filter((c) => typeof c === "string" && Object.hasOwn(CAUS
+          -ES, c))                                                       
+      187 -    .map((c) => CAUSES[c]);                                   
+      188 -                                                              
+      189 -  if (!name) errors.push("Your name is required.");           
+      190 -  else if (name.length > MAX_NAME_CHARS)                      
+      191 -    errors.push(`Name must be ${MAX_NAME_CHARS} characters or 
+          -fewer.`);                                                     
+      192 -  if (!EMAIL.test(email) || email.length > 254)               
+      193 -    errors.push("A valid email address is required.");        
+      194 -  if (!Object.hasOwn(DEVICE_TYPES, deviceType)) {             
+      195 -    errors.push("Please choose the type of device.");         
+      196 -  } else if (deviceType === "other") {                        
+      197 -    if (!deviceOther) errors.push("Please say what kind of dev
+          -ice it is.");                                                 
+      198 -    else if (deviceOther.length > MAX_DEVICE_CHARS)           
+      199 -      errors.push(`Device must be ${MAX_DEVICE_CHARS} characte
+          -rs or fewer.`);                                               
+      200 -  }                                                           
+      201 -  if (!requestText) errors.push("Please describe what is wrong
+          - with the device.");                                          
+      202 -  else if (requestText.length > MAX_REQUEST_CHARS)            
+      203 -    errors.push(`The description must be ${MAX_REQUEST_CHARS} 
+          -characters or fewer.`);                                       
+      204 -  if (causeDetails.length > MAX_CAUSE_CHARS)                  
+      205 -    errors.push(`The note on how it happened must be ${MAX_CAU
+          -SE_CHARS} characters or fewer.`);                             
+      206 -                                                              
+      207 -  // Browsers send one empty part when no file is chosen; igno
+          -re those.                                                     
+      208 -  let uploads = form.getAll("photos").filter((u) => typeof u !
+          -== "string" && u.name);                                       
+      209 -  if (uploads.length > MAX_FILES) {                           
+      210 -    errors.push(`At most ${MAX_FILES} photos can be attached.`
+          -);                                                            
+      211 -    uploads = [];                                             
+      212 -  }                                                           
+      213 -                                                              
+      214 -  const files = [];                                           
+      215 -  const usedNames = new Set();                                
+      216 -  for (const upload of uploads) {                             
+      217 -    const safe = safeFilename(upload.name);                   
+      218 -    const ext = path.extname(safe).toLowerCase();             
+      219 -    if (!(ext in ALLOWED_TYPES)) {                            
+      220 -      errors.push(`'${safe}': unsupported file type. Photos ca
+          -n be PNG, JPG, WEBP or GIF.`);                                
+      221 -    } else if (upload.size === 0) {                           
+      222 -      errors.push(`'${safe}' is empty.`);                     
+      223 -    } else if (upload.size > MAX_FILE_BYTES) {                
+      224 -      errors.push(`'${safe}' is larger than ${MAX_FILE_BYTES /
+          - (1024 * 1024)} MB.`);                                        
+      225 -    } else {                                                  
+      226 -      const data = Buffer.from(await upload.arrayBuffer());   
+      227 -      if (!contentMatches(ext, data)) {                       
+      228 -        errors.push(`'${safe}' does not look like a valid ${ex
+          -t.slice(1).toUpperCase()} file.`);                            
+      229 -        continue;                                             
+      230 -      }                                                       
+      231 -      // Two uploads with the same name must not overwrite eac
+          -h other.                                                      
+      232 -      const stem = safe.slice(0, safe.length - ext.length);   
+      233 -      let final = safe;                                       
+      234 -      for (let n = 2; usedNames.has(final.toLowerCase()); n++)
+          - final = `${stem}-${n}${ext}`;                                
+      235 -      usedNames.add(final.toLowerCase());                     
+      236 -      files.push({ name: final, size: data.length, content_typ
+          -e: ALLOWED_TYPES[ext], data });                               
+      237 -    }                                                         
+      238 -  }                                                           
+      239 -                                                              
+      240 -  const fields = {                                            
+      241 -    name,                                                     
+      242 -    email,                                                    
+      243 -    // For "other", the label is whatever the customer typed. 
+      244 -    device: {                                                 
+      245 -      type: deviceType,                                       
+      246 -      label: deviceType === "other" ? deviceOther : DEVICE_TYP
+          -ES[deviceType],                                               
+      247 -    },                                                        
+      248 -    request: requestText,                                     
+      249 -    cause: { indications, details: causeDetails },            
+      250 -  };                                                          
+      251 -  return { fields, files, errors };                           
+      252 -}                                                             
+      253 -                                                              
+      254 -app.http("submit", {                                          
+      255 -  methods: ["POST"],                                          
+      256 -  authLevel: "anonymous",                                     
+      257 -  route: "api/submissions",                                   
+      258 -  extraOutputs: [jobQueue],                                   
+      259 -  handler: async (request, context) => {                      
+      260 -    if (Number(request.headers.get("content-length") || 0) > M
+          -AX_BODY_BYTES) {                                              
+      261 -      return json({ errors: ["The submission is too large."] }
+          -, 413);                                                       
+      262 -    }                                                         
+      263 -    let submission;                                           
+      264 -    try {                                                     
+      265 -      submission = await readSubmission(await request.formData
+          -());                                                          
+      266 -    } catch (error) {                                         
+      267 -      context.warn("Could not parse submission:", error.messag
+          -e);                                                           
+      268 -      return json({ errors: ["The submission could not be read
+          -."] }, 400);                                                  
+      269 -    }                                                         
+      270 -    const { fields, files, errors } = submission;             
+      271 -    if (errors.length) return json({ errors }, 400);          
+      272 -                                                              
+      273 -    const day = now().slice(0, 10).replaceAll("-", "");       
+      274 -    const ticketId = `REQ-${day}-${crypto.randomBytes(4).toStr
+          -ing("hex").toUpperCase()}`;                                   
+      275 -                                                              
+      276 -    // Originals first, then the ticket record, then the queue
+          - message, so a                                                
+      277 -    // ticket never points at files that were not saved.      
+      278 -    for (const f of files) {                                  
+      279 -      await store.saveUpload(ticketId, f.name, f.data, f.conte
+          -nt_type);                                                     
+      280 -    }                                                         
+      281 -    await store.saveTicket({                                  
+      282 -      id: ticketId,                                           
+      283 -      created_at: now(),                                      
+      284 -      updated_at: now(),                                      
+      285 -      status: "pending",                                      
+      286 -      customer: { name: fields.name, email: fields.email },   
+      287 -      device: fields.device,                                  
+      288 -      request: fields.request,                                
+      289 -      cause: fields.cause,                                    
+      290 -      files: files.map(({ name, size, content_type }) => ({ na
+          -me, size, content_type })),                                   
+      291 -      analysis: null,                                         
+      292 -      review_reason: null,                                    
+      293 -    });                                                       
+      294 -    context.extraOutputs.set(jobQueue, ticketId);             
+      295 -    context.log(`Created ticket ${ticketId} with ${files.lengt
+          -h} file(s)`);                                                 
+      296 -    return json({ id: ticketId, status: "pending" }, 202);    
+      297 -  },                                                          
+      298 -});                                                           
+      299 -                                                              
+      300 -// -----------------------------------------------------------
+          ------ analysing                                               
+      301 -                                                              
+      302 -async function update(ticket, changes) {                      
+      303 -  Object.assign(ticket, changes, { updated_at: now() });      
+      304 -  await store.saveTicket(ticket);                             
+      305 -}                                                             
+      306 -                                                              
+      307 -app.storageQueue("process", {                                 
+      308 -  queueName: QUEUE,                                           
+      309 -  connection: STORAGE,                                        
+      310 -  handler: async (message, context) => {                      
+      311 -    const ticketId = String(message);                         
+      312 -    const ticket = await store.loadTicket(ticketId);          
+      313 -    if (!ticket) {                                            
+      314 -      context.error(`Queue message for unknown ticket ${ticket
+          -Id}`);                                                        
+      315 -      return;                                                 
+      316 -    }                                                         
+      317 -                                                              
+      318 -    await update(ticket, { status: "processing", review_reason
+          -: null });                                                    
+      319 -    let result;                                               
+      320 -    try {                                                     
+      321 -      const files = [];                                       
+      322 -      for (const info of ticket.files) {                      
+      323 -        const data = await store.loadUpload(ticketId, info.nam
+          -e);                                                           
+      324 -        if (!data) throw new Error(`Uploaded file is missing: 
+          -${info.name}`);                                               
+      325 -        files.push({ info, data });                           
+      326 -      }                                                       
+      327 -      result = await analysis.analyze(ticket, files);         
+      328 -    } catch (error) {                                         
+      329 -      // Do not rethrow: a failed analysis goes to a person ra
+          -ther than being                                               
+      330 -      // retried by the queue. Staff can re-run it from the da
+          -shboard.                                                      
+      331 -      context.error(`Analysis failed for ${ticketId}:`, error)
+          -;                                                             
+      332 -      const reason = process.env.OPENAI_API_KEY               
+      333 -        ? `Automatic analysis failed (${error?.constructor?.na
+          -me || "Error"}). Review the original files.`                  
+      334 -        : "Automatic analysis could not run: no OpenAI API key
+          - is configured on the server.";                               
+      335 -      await update(ticket, { status: "manual_review", review_r
+          -eason: reason });                                             
+      336 -      return;                                                 
+      337 -    }                                                         
+      338 -                                                              
+      339 -    const flagged = result.needs_manual_review;               
+      340 -    await update(ticket, {                                    
+      341 -      analysis: result,                                       
+      342 -      status: flagged ? "manual_review" : "completed",        
+      343 -      review_reason: flagged ? result.review_reason || "Flagge
+          -d by the analysis." : null,                                   
+      344 -    });                                                       
+      345 -    context.log(`Ticket ${ticketId} analysed: ${ticket.status}
+          -`);                                                           
+      346 -  },                                                          
+      347 -});                                                           
+      348 -                                                              
+      349 -// -----------------------------------------------------------
+          ------ staff API                                               
+      350 -                                                              
+      351 -/**                                                           
+      352 - * Return an error response unless the request carries the sta
+          -ff key.                                                       
+       26 + * chat.js                                                    
+       27 + *     POST /api/chat                     the original chat en
+          +dpoint, unused                                                
+       28   *
+      354 - * Bare-bones access control: one shared key in the STAFF_ACCE
+          -SS_KEY setting.                                               
+      355 - * Replace with real sign-in (Microsoft Entra ID / App Service
+          - Authentication)                                              
+      356 - * before putting real customer data behind it.               
+       29 + * Those files share a few helpers that register nothing thems
+          +elves:                                                        
+       30 + *     validation.js                      checks a submitted f
+          +orm and its photos                                            
+       31 + *     tickets.js                         what a ticket is; cr
+          +eating and updating one                                       
+       32 + *     analysis.js                        the OpenAI step     
+       33 + *     store.js                           Blob Storage        
+       34 + *     http.js                            JSON responses      
+       35   */
+      358 -function staffOnly(request) {                                 
+      359 -  const expected = process.env.STAFF_ACCESS_KEY || "";        
+      360 -  if (!expected) {                                            
+      361 -    return json({ error: "Dashboard access is not configured o
+          -n the server." }, 503);                                       
+      362 -  }                                                           
+      363 -  // Compare hashes so the comparison takes the same time what
+          -ever was sent.                                                
+      364 -  const digest = (value) => crypto.createHash("sha256").update
+          -(value).digest();                                             
+      365 -  const supplied = request.headers.get("x-staff-key") || "";  
+      366 -  if (!crypto.timingSafeEqual(digest(supplied), digest(expecte
+          -d))) {                                                        
+      367 -    return json({ error: "Not authorised." }, 401);           
+      368 -  }                                                           
+      369 -  return null;                                                
+      370 -}                                                             
+       36 
+      372 -/** Shared start of every per-ticket staff call. Returns { tic
+          -ket } or { error }. */                                        
+      373 -async function loadForStaff(request) {                        
+      374 -  const denied = staffOnly(request);                          
+      375 -  if (denied) return { error: denied };                       
+      376 -  const ticketId = request.params.id || "";                   
+      377 -  const ticket = TICKET_ID.test(ticketId) ? await store.loadTi
+          -cket(ticketId) : null;                                        
+      378 -  return ticket ? { ticket } : { error: json({ error: "Ticket 
+          -not found." }, 404) };                                        
+      379 -}                                                             
+      380 -                                                              
+      381 -app.http("list_tickets", {                                    
+      382 -  methods: ["GET"],                                           
+      383 -  authLevel: "anonymous",                                     
+      384 -  route: "api/tickets",                                       
+      385 -  handler: async (request) => {                               
+      386 -    const denied = staffOnly(request);                        
+      387 -    if (denied) return denied;                                
+      388 -    const rows = (await store.listTickets()).map((t) => ({    
+      389 -      id: t.id,                                               
+      390 -      created_at: t.created_at,                               
+      391 -      status: t.status,                                       
+      392 -      customer_name: t.customer.name,                         
+      393 -      device: t.device || null,                               
+      394 -      // Shortest description available: the AI's headline, el
+          -se its summary                                                
+      395 -      // (analyses made before the headline existed), else the
+          - customer's text.                                             
+      396 -      preview: (t.analysis?.headline || t.analysis?.issue_summ
+          -ary || t.request).slice(0, 160),                              
+      397 -      file_count: t.files.length,                             
+      398 -    }));                                                      
+      399 -    return json(rows);                                        
+      400 -  },                                                          
+      401 -});                                                           
+      402 -                                                              
+      403 -app.http("get_ticket", {                                      
+      404 -  methods: ["GET"],                                           
+      405 -  authLevel: "anonymous",                                     
+      406 -  route: "api/tickets/{id}",                                  
+      407 -  handler: async (request) => {                               
+      408 -    const { ticket, error } = await loadForStaff(request);    
+      409 -    return error || json(ticket);                             
+      410 -  },                                                          
+      411 -});                                                           
+      412 -                                                              
+      413 -app.http("get_file", {                                        
+      414 -  methods: ["GET"],                                           
+      415 -  authLevel: "anonymous",                                     
+      416 -  route: "api/tickets/{id}/file",                             
+      417 -  handler: async (request) => {                               
+      418 -    const { ticket, error } = await loadForStaff(request);    
+      419 -    if (error) return error;                                  
+      420 -    // Only names recorded on the ticket can be fetched.      
+      421 -    const wanted = request.query.get("name") || "";           
+      422 -    const info = ticket.files.find((f) => f.name === wanted); 
+      423 -    const data = info ? await store.loadUpload(ticket.id, info
+          -.name) : null;                                                
+      424 -    if (!data) return json({ error: "File not found." }, 404);
+      425 -    return {                                                  
+      426 -      body: data,                                             
+      427 -      headers: {                                              
+      428 -        "Content-Type": info.content_type,                    
+      429 -        "Content-Disposition": `attachment; filename="${info.n
+          -ame}"`,                                                       
+      430 -        "X-Content-Type-Options": "nosniff",                  
+      431 -      },                                                      
+      432 -    };                                                        
+      433 -  },                                                          
+      434 -});                                                           
+      435 -                                                              
+      436 -app.http("reanalyze", {                                       
+      437 -  methods: ["POST"],                                          
+      438 -  authLevel: "anonymous",                                     
+      439 -  route: "api/tickets/{id}/reanalyze",                        
+      440 -  extraOutputs: [jobQueue],                                   
+      441 -  handler: async (request, context) => {                      
+      442 -    const { ticket, error } = await loadForStaff(request);    
+      443 -    if (error) return error;                                  
+      444 -    if (ticket.status === "pending" || ticket.status === "proc
+          -essing") {                                                    
+      445 -      return json({ error: "This ticket is already being analy
+          -sed." }, 409);                                                
+      446 -    }                                                         
+      447 -    await update(ticket, { status: "pending", review_reason: n
+          -ull });                                                       
+      448 -    context.extraOutputs.set(jobQueue, ticket.id);            
+      449 -    return json({ id: ticket.id, status: "pending" }, 202);   
+      450 -  },                                                          
+      451 -});                                                           
+      452 -                                                              
+      453 -// -----------------------------------------------------------
+          ------ chat                                                    
+      454 -// The original single-turn chat endpoint, kept from the first
+          - version of the                                               
+      455 -// project. Nothing in the intake system uses it. It needs a f
+          -unction key.                                                  
+      456 -                                                              
+      457 -let chatClient = null;                                        
+      458 -                                                              
+      459 -app.http("chat", {                                            
+      460 -  methods: ["POST"],                                          
+      461 -  authLevel: "function",                                      
+      462 -  route: "api/chat",                                          
+      463 -  handler: async (request, context) => {                      
+      464 -    let body;                                                 
+      465 -    try {                                                     
+      466 -      body = await request.json();                            
+      467 -    } catch {                                                 
+      468 -      return json({ error: "Request body must be JSON." }, 400
+          -);                                                            
+      469 -    }                                                         
+      470 -    const message = body && typeof body === "object" ? body.me
+          -ssage : null;                                                 
+      471 -    if (typeof message !== "string" || !message.trim()) {     
+      472 -      return json({ error: "'message' must be a non-empty stri
+          -ng." }, 400);                                                 
+      473 -    }                                                         
+      474 -    const previous = body.previous_response_id ?? null;       
+      475 -    if (previous !== null && typeof previous !== "string") {  
+      476 -      return json({ error: "'previous_response_id' must be a s
+          -tring." }, 400);                                              
+      477 -    }                                                         
+      478 -    if (!process.env.OPENAI_API_KEY) {                        
+      479 -      context.error("OPENAI_API_KEY is not set");             
+      480 -      return json({ error: "Server is missing its OpenAI API k
+          -ey." }, 500);                                                 
+      481 -    }                                                         
+      482 -                                                              
+      483 -    try {                                                     
+      484 -      chatClient ??= new OpenAI();                            
+      485 -      // previous_response_id lets OpenAI carry the conversati
+          -on history, so                                                
+      486 -      // the function itself stays stateless.                 
+      487 -      const response = await chatClient.responses.create({    
+      488 -        model: process.env.OPENAI_MODEL || "gpt-5-mini",      
+      489 -        instructions:                                         
+      490 -          process.env.AGENT_INSTRUCTIONS ||                   
+      491 -          "You are a helpful assistant. Answer clearly and con
+          -cisely.",                                                     
+      492 -        input: message,                                       
+      493 -        previous_response_id: previous,                       
+      494 -      });                                                     
+      495 -      return json({ reply: response.output_text, response_id: 
+          -response.id });                                               
+      496 -    } catch (error) {                                         
+      497 -      context.error("Chat request failed:", error);           
+      498 -      return json({ error: "The agent failed to produce a repl
+          -y." }, 502);                                                  
+      499 -    }                                                         
+      500 -  },                                                          
+      501 -});                                                           
+       37 +require("./pages");                                           
+       38 +require("./submit");                                          
+       39 +require("./staff");                                           
+       40 +require("./queue");                                           
+       41 +require("./chat");                                            
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  baseline exit 0
+     new exit 0
+     IDENTICAL across 42 steps
+     … +13 lines (ctrl+o to expand)
+
+● Bash(cd "c:/Users/[REDACTED-USER]/Desktop/Azure_AI_Project" &&
+      S="C:/Users/[REDACTED-USER]/AppData/Local/Temp/claude/24cde64e26b955ac/3427a5d1-d48c
+      -4ee1-986f-88df9253fda0/scratchpad" &&…)
+  ⎿  live host: same 11 functions, same routes and bindings
+     GET /portal -> 200 text/html; charset=utf-8
+     GET /dashboard -> 200 text/html; charset=utf-8
+     … +7 lines (ctrl+o to expand)
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 9 lines, removed 1 line
+       8 
+       9  ```
+      10  src/                    the backend (runs on Azure Functions)
+      11 -  app.js                every URL the site answers, and the bac
+         -kground worker                                                 
+      11 +  app.js                the entry point: lists every URL and lo
+         +ads the files below                                            
+      12 +  pages.js              serves the portal, the dashboard and th
+         +eir stylesheets                                                
+      13 +  submit.js             receives a repair request from the port
+         +al                                                             
+      14 +  staff.js              the dashboard's API, and the staff key 
+         +check                                                          
+      15 +  queue.js              the background worker that analyses eac
+         +h new ticket                                                   
+      16 +  chat.js               the original chat endpoint, no longer u
+         +sed by the site                                                
+      17 +  validation.js         checks a submitted form and its photos 
+      18 +  tickets.js            what a ticket is; creating and updating
+         + one                                                           
+      19    analysis.js           the OpenAI step: one repair request in,
+           analysis out
+      20    store.js              saving and loading tickets and photos (
+          Blob Storage)
+      21 +  http.js               the JSON response helper the API files 
+         +share                                                          
+      22  web/                    the two pages customers and staff see
+      23    html/
+      24      portal.html         customer repair request form
+
+● PowerShell(query-log\.venv\Scripts\python.exe query-log\log_query.py "break
+            and abstract the src js into a few different files with sensible
+            names seperating responsibliti…)
+  ⎿  Logged entry 22 to C:\Users\[REDACTED-USER]\Desktop\Azure_AI_Project\query-log\Q
+     uery_Log.xlsx
+● src/app.js is now a 41-line entry point, and its former contents live in eight
+  files split by responsibility. Behaviour is unchanged: a 42-step scenario run
+  against the old and new code with storage and OpenAI faked gave identical
+  output, and the running app on port 7071 still exposes the same 11 functions
+  and routes.
+
+  ┌─────────────────────────────┬───────────────────────────────────────────┐
+  │            File             │              Responsibility               │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ app.js (src/app.js)         │ Entry point: lists every URL and loads    │
+  │                             │ the files below                           │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ pages.js (src/pages.js)     │ Serves the portal, the dashboard and      │
+  │                             │ their stylesheets                         │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ submit.js (src/submit.js)   │ POST /api/submissions: receives a repair  │
+  │                             │ request                                   │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ staff.js (src/staff.js)     │ The dashboard's API and the staff key     │
+  │                             │ check                                     │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ queue.js (src/queue.js)     │ The analysis queue and the background     │
+  │                             │ worker that empties it                    │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ chat.js (src/chat.js)       │ The original chat endpoint, unused by the │
+  │                             │  site                                     │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ validation.js               │ Checks a submitted form and its photos;   │
+  │ (src/validation.js)         │ saves nothing                             │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ tickets.js (src/tickets.js) │ What a ticket is: its ID, creating one,   │
+  │                             │ updating one                              │
+  ├─────────────────────────────┼───────────────────────────────────────────┤
+  │ http.js (src/http.js)       │ The json() response helper the API files  │
+  │                             │ share                                     │
+  └─────────────────────────────┴───────────────────────────────────────────┘
+
+  analysis.js and store.js were already focused, so I left them alone. The file
+  list in README.md is updated to match.
+
+  - Not tested live: I did not send a real, valid submission to the running app,
+    because that would create a ticket in your local storage and make a paid
+    OpenAI call. The live checks were the pages, the stylesheets, a rejected
+    submission (400) and unauthorised staff calls (401).
+  - Concurrent edits: while I was working, web/ was reorganised into html/ and
+    css/, the stylesheet routes moved to /css/..., and dashboard.html was
+    edited. That wasn't me; I built the split on top of that state and did not
+    touch web/.
+  - Backup: src/ is untracked in git, so I kept a copy of the pre-split app.js
+    at C:\Users\[REDACTED-USER]\AppData\Local\Temp\claude\24cde64e26b955ac\3427a5d1-d48c-4
+    ee1-986f-88df9253fda0\scratchpad\orig\src\app.js. That folder is temporary,
+    so copy it somewhere durable if you want to keep it.
+
+  The query is logged as entry 22.

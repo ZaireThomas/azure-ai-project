@@ -4,6 +4,7 @@ local.settings.json
 # Local storage data written by Azurite
 .azurite/
 
-# Exported chat transcripts. They can contain the OpenAI key, so they must
-# never be committed.
+# Exported chat transcripts. A fresh export can contain the OpenAI key and
+# other private details, so new ones are ignored. The transcripts already in
+# git were redacted first and then added on purpose with "git add -f".
 query-log/*.txt
